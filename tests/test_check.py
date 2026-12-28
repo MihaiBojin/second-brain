@@ -107,6 +107,24 @@ def test_links_may_contain_spaces_and_headings(wiki):
     assert wiki.run("check") == 0, wiki.output
 
 
+def test_links_that_obsidian_cannot_follow_are_rejected(wiki):
+    wiki.source("Team, May")
+    page = "## R\n\n" + fact("2026-01-01", "now", link="([T](../Sources/{}.md))")
+    wiki.page("Facts", "facts", ["Team, May"], page.format("Team%2C%20May"))
+    assert "Obsidian cannot follow ../Sources/Team%2C%20May.md" in problems(wiki)
+    wiki.page("Facts", "facts", ["Team, May"], page.format("Team,%20May"))
+    assert wiki.run("check") == 0, wiki.output
+
+
+def test_the_property_link_obsidian_writes_after_a_rename_passes(wiki):
+    wiki.source("A")
+    wiki.page("Facts", "facts", ["../Sources/A"], "## R\n\n" + fact("2026-01-01", "now"))
+    page = wiki.root / "Wiki/Facts.md"
+    page.write_text(page.read_text().replace("Sources/../Sources", "../Sources"))
+    assert '"[[../Sources/A]]"' in page.read_text()
+    assert wiki.run("check") == 0, wiki.output
+
+
 @pytest.mark.parametrize("value", ["[[A]]", "Sources/A", "[[Sources/Gone]]"])
 def test_property_links_are_full_path_wikilinks(wiki, value):
     wiki.source("A")
