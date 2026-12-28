@@ -1,0 +1,12 @@
+{
+  "name": "second-brain",
+  "version": "0.1.0",
+  "description": "Add links, notes and chat logs to a second-brain wiki, and answer questions from it",
+  "author": {
+    "name": "Mihai Bojin",
+    "url": "https://github.com/MihaiBojin"
+  },
+  "homepage": "https://github.com/MihaiBojin/second-brain#readme",
+  "repository": "https://github.com/MihaiBojin/second-brain",
+  "license": "Apache-2.0"
+}

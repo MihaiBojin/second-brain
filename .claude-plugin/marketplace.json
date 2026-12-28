@@ -1,0 +1,15 @@
+{
+  "name": "second-brain-marketplace",
+  "owner": {
+    "name": "Mihai Bojin",
+    "url": "https://github.com/MihaiBojin"
+  },
+  "description": "The second-brain plugin",
+  "plugins": [
+    {
+      "name": "second-brain",
+      "source": "./plugin",
+      "description": "Add links, notes and chat logs to a second-brain wiki, and answer questions from it"
+    }
+  ]
+}
