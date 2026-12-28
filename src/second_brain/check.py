@@ -222,6 +222,8 @@ def check_links(path, body, files):
         resolved = posixpath.normpath(posixpath.join(posixpath.dirname(path), plain))
         if unicodedata.normalize("NFC", resolved) not in files:
             yield f"broken link to {target}"
+        elif re.search(r"%(?:2[46BC]|3[BD]|40)", target, re.I):
+            yield f"Obsidian cannot follow {target}; write $ & + , ; = @ unencoded"
 
 
 def check_note(path, text, files):
@@ -250,7 +252,8 @@ def check_note(path, text, files):
     listed = properties.get("sources") or []
     good = set()
     for link in listed if isinstance(listed, list) else [listed]:
-        match = re.fullmatch(r"\[\[(Sources/[^\]|#]+)\]\]", link)
+        # Obsidian writes the ../ when someone renames the source.
+        match = re.fullmatch(r"\[\[(?:\.\./)?(Sources/[^\]|#]+)\]\]", link)
         if match and unicodedata.normalize("NFC", match[1] + ".md") in files:
             good.add(match[1])
         else:
