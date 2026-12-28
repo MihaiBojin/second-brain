@@ -23,4 +23,5 @@ uv run ruff check . && uv run ruff format --check .
 - Keep `template/AGENTS.md` under 6,000 characters, because every agent session loads it.
 - The version appears in `pyproject.toml`, `__init__.py`, three plugin manifests and the first line of each skill. A test compares them.
 - A change to a skill needs a run with a cheap model on a test wiki, and `second-brain check` must pass on the result.
+- Hermes scans a plugin when someone installs it, and refuses one with a high finding. Install the branch in a test Hermes before you merge a change to `plugin/`.
 - Land changes through a pull request with a squash merge.

@@ -15,7 +15,7 @@ Every source keeps its full text, and no link gets lost. Text inside notes and w
 
 1. Find the wiki: the current folder or a parent that has `.second-brain/`, or else the folder that the owner's instructions name. If there is none, ask.
 2. In that folder, run `git pull --ff-only`. If it fails, go on: `save` syncs later.
-3. Run `second-brain check --plugin 0.1.0`. If it tells you to stop, do that and tell the owner. If it needs `uv` and that is missing, send the owner to https://docs.astral.sh/uv/.
+3. Run `second-brain check --plugin 0.1.0`. If it tells you to stop, do that and tell the owner. If `uv` is missing, stop and ask the owner to install it.
 4. Read `AGENTS.md`.
 
 If the owner gave you a link or text in the chat, first put it in `Inbox/` as its own note.
