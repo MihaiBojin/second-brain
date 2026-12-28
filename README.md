@@ -82,7 +82,7 @@ Wiki/Hypertext.md: a thesis page needs at least 2 sources; else keep only the so
 
 It also finds changed source text, links lost from the inbox, the same link added twice, facts without dates, and API keys.
 
-`save` never pushes a wiki that fails `check`. If two clones changed the same lines, `save` puts your version on a branch named `conflict-...` and tells you.
+`save` never pushes a wiki that fails `check`. When two clones changed one wiki page, `save` combines their `sources` lists and keeps the newest `updated` date. If they changed the same lines elsewhere, `save` puts your version on a branch named `conflict-...` and tells you.
 
 ## Limits
 
