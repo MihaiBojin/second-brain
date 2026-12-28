@@ -122,3 +122,13 @@ def test_install_commands_use_the_marketplace_name():
         assert f"claude plugin marketplace update {name}`" in cli.instructions()
         assert f"claude plugin update second-brain@{name}`" in cli.instructions()
         assert f"codex plugin marketplace upgrade {name}`" in cli.instructions()
+
+
+def test_skill_properties_are_plain_yaml():
+    # Hermes parses strictly and drops a skill whose unquoted value holds ": " or " #".
+    for skill in (REPO / "plugin/skills").glob("*/SKILL.md"):
+        properties = skill.read_text().split("---\n")[1].splitlines()
+        assert [line.split(": ", 1)[0] for line in properties] == ["name", "description"]
+        for line in properties:
+            value = line.split(": ", 1)[1]
+            assert ": " not in value and " #" not in value, f"{skill}: {line}"

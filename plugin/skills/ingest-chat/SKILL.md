@@ -1,6 +1,6 @@
 ---
 name: ingest-chat
-description: Use when a second-brain wiki has a chat or conversation log to process, from Telegram, Slack or any other app, such as an inbox note with "type: conversation". Also describes the log format for programs that export chats.
+description: Use when a second-brain wiki has a chat or conversation log to process, from Telegram, Slack or any other app, such as an inbox note whose type is conversation. Also describes the log format for programs that export chats.
 ---
 
 second-brain plugin 0.1.0
