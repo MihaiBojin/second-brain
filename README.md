@@ -16,8 +16,8 @@ Then add the plugin to each agent you use:
 
 | Agent | Command |
 | --- | --- |
-| Claude Code | `claude plugin marketplace add MihaiBojin/second-brain && claude plugin install second-brain@plugin` |
-| Codex | `codex plugin marketplace add MihaiBojin/second-brain && codex plugin add second-brain@plugin` |
+| Claude Code | `claude plugin marketplace add MihaiBojin/second-brain && claude plugin install second-brain@second-brain-marketplace` |
+| Codex | `codex plugin marketplace add MihaiBojin/second-brain && codex plugin add second-brain@second-brain-marketplace` |
 | Hermes | `hermes plugins install MihaiBojin/second-brain/plugin --enable` |
 
 Codex keeps `.git` read-only, so it asks you before each save. To stop the questions, add this line to `~/.codex/rules/default.rules`. It lets that one command run outside the Codex sandbox:

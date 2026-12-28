@@ -21,8 +21,8 @@ Load the skill that fits the task. If the skills are missing, or `second-brain c
 
 | Client | Install | Update |
 | --- | --- | --- |
-| Claude Code | `claude plugin marketplace add MihaiBojin/second-brain`, then `claude plugin install second-brain@plugin` | `claude plugin marketplace update plugin`, then `claude plugin update second-brain@plugin` |
-| Codex | `codex plugin marketplace add MihaiBojin/second-brain`, then `codex plugin add second-brain@plugin` | `codex plugin marketplace upgrade plugin`, then the install command again |
+| Claude Code | `claude plugin marketplace add MihaiBojin/second-brain`, then `claude plugin install second-brain@second-brain-marketplace` | `claude plugin marketplace update second-brain-marketplace`, then `claude plugin update second-brain@second-brain-marketplace` |
+| Codex | `codex plugin marketplace add MihaiBojin/second-brain`, then `codex plugin add second-brain@second-brain-marketplace` | `codex plugin marketplace upgrade second-brain-marketplace`, then the install command again |
 | Hermes | `hermes plugins install MihaiBojin/second-brain/plugin --enable` | `hermes plugins update second-brain` |
 
 Without the right plugin, only answer questions and add links to `Inbox/`.

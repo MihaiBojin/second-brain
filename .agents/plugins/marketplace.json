@@ -1,7 +1,7 @@
 {
-  "name": "plugin",
+  "name": "second-brain-marketplace",
   "interface": {
-    "displayName": "second-brain"
+    "displayName": "second-brain marketplace"
   },
   "plugins": [
     {
