@@ -72,7 +72,7 @@ def init(folder):
     print("Share it between agents through an empty private Git repository:")
     if not git(folder, "remote"):
         print(f"  git -C '{folder}' remote add origin URL")
-    print(f"  second-brain -C '{folder}' save")
+    print(f"  git -C '{folder}' push -u origin main")
     return 0
 
 
