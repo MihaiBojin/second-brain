@@ -1,4 +1,4 @@
-"""The second-brain command: create, update, check and save a wiki."""
+"""The second-brain command: create, read, check, save and update a wiki."""
 
 import argparse
 import difflib
@@ -13,6 +13,7 @@ import tempfile
 import time
 
 from .check import NOTES, find_problems, git, parse
+from .read import read
 
 VERSION = importlib.metadata.version("second-brain")
 TEMPLATE = importlib.resources.files(__package__) / "template"
@@ -79,6 +80,11 @@ def init(folder):
 def version_of(text):
     match = re.search(r"(\d+)\.(\d+)\.(\d+)", text)
     return tuple(map(int, match.groups())) if match else (0, 0, 0)
+
+
+def old_plugin(root, version):
+    needed = (root / PRISTINE).read_text(encoding="utf-8")
+    return version and version_of(version) < version_of(needed)
 
 
 def update(root):
@@ -257,10 +263,13 @@ def main(argv=None):
     creating = commands.add_parser("init", help="create a blank wiki in a new folder")
     creating.add_argument("new", metavar="FOLDER")
     commands.add_parser("update", help="bring AGENTS.md to this version and keep your edits")
+    reading = commands.add_parser("read", help="print what the notes say about a few words")
+    reading.add_argument("words", metavar="WORD", nargs="+")
     checking = commands.add_parser("check", help="list problems that a program can prove")
-    checking.add_argument(
-        "--plugin", metavar="VERSION", help="also check that the plugin is recent"
-    )
+    for command in (reading, checking):
+        command.add_argument(
+            "--plugin", metavar="VERSION", help="also check that the plugin is recent"
+        )
     saving = commands.add_parser("save", help="check, commit, pull and push, at most once a minute")
     saving.add_argument("-m", dest="message", default="Update notes", help="commit message")
     saving.add_argument("--final", action="store_true", help="wait out the minute, then save")
@@ -277,9 +286,16 @@ def main(argv=None):
         root = find_wiki(pathlib.Path(options.folder).expanduser().resolve())
         if options.command == "update":
             return update(root)
+        if options.command == "read":
+            if old_plugin(root, options.plugin):
+                print(
+                    f"The second-brain plugin {options.plugin} is too old for this wiki. Tell the "
+                    "owner, with the update command for this client from AGENTS.md."
+                )
+            print(read(root, options.words))
+            return 0
         if options.command == "check":
-            needed = (root / PRISTINE).read_text(encoding="utf-8")
-            if options.plugin and version_of(options.plugin) < version_of(needed):
+            if old_plugin(root, options.plugin):
                 raise Stop(
                     f"The second-brain plugin {options.plugin} is too old for this wiki. Stop here "
                     "and show the owner the update command for this client from AGENTS.md."

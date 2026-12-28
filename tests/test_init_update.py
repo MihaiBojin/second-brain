@@ -84,7 +84,8 @@ def test_check_tells_an_outdated_plugin_apart_from_a_current_one(wiki):
 
 def test_every_skill_starts_by_checking_its_own_version():
     for skill in (REPO / "plugin/skills").glob("*/SKILL.md"):
-        assert f"second-brain check --plugin {cli.VERSION}" in skill.read_text()
+        command = "read" if skill.parent.name == "query" else "check"
+        assert f"second-brain {command} --plugin {cli.VERSION}" in skill.read_text()
 
 
 def test_init_works_in_the_clone_of_an_empty_repository(tmp_path, capsys):

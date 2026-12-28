@@ -27,10 +27,10 @@ Then add the plugin to each agent you use:
 | Codex | `codex plugin marketplace add MihaiBojin/second-brain && codex plugin add second-brain@second-brain-marketplace` |
 | Hermes | `hermes plugins install MihaiBojin/second-brain/plugin --enable` |
 
-Codex keeps `.git` read-only, so it asks you before each save. To stop the questions, add this line to `~/.codex/rules/default.rules`. It lets that one command run outside the Codex sandbox:
+Codex keeps `.git` read-only, so it asks you before each save, and `read` cannot get new changes. To avoid both, add this line to `~/.codex/rules/default.rules`. It lets these two commands run outside the Codex sandbox:
 
 ```python
-prefix_rule(pattern=["second-brain", "save"], decision="allow")
+prefix_rule(pattern=["second-brain", ["save", "read"]], decision="allow")
 ```
 
 ## Create a wiki
@@ -72,6 +72,7 @@ Chat logs need a [fixed format](plugin/skills/ingest-chat/SKILL.md#log-format), 
 | Command | What it does |
 | --- | --- |
 | `second-brain init FOLDER` | Creates a blank wiki in a new folder |
+| `second-brain read WORDS` | Prints the pages and source passages that match, for an agent to answer from |
 | `second-brain check` | Lists mistakes that a program can prove, and changes nothing |
 | `second-brain save` | Checks, commits, pulls and pushes, at most once a minute |
 | `second-brain save --final` | Waits until it can save, for the end of a session |
@@ -91,8 +92,11 @@ It also finds changed source text, links lost from the inbox, the same link adde
 
 `save` never pushes a wiki that fails `check`. When two clones changed one wiki page, `save` combines their `sources` lists and keeps the newest `updated` date. If they changed the same lines elsewhere, `save` puts your version on a branch named `conflict-...` and tells you.
 
+`read` finds other forms of a word, so `retry` also finds "retries". It gets new changes from the remote first and still works offline.
+
 ## Limits
 
+- `read` matches words, not meaning. An agent has to try other words when a note uses different ones.
 - `check` recognizes private keys and the key formats of eight common services. It does not recognize ordinary passwords.
 - It cannot tell whether a summary is right. Every page links to its sources so that you can look.
 - To remove a source, delete it and run `second-brain save --allow-removals`.

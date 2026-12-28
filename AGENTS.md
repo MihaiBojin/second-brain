@@ -5,7 +5,8 @@ This repository builds the `second-brain` command and the agent plugin. It is no
 | Path | What it is |
 | --- | --- |
 | `src/second_brain/check.py` | Rules that a program can prove. It only reads. |
-| `src/second_brain/cli.py` | The commands `init`, `update`, `check` and `save` |
+| `src/second_brain/read.py` | Search and excerpts for `read`. It only reads, after a `git pull`. |
+| `src/second_brain/cli.py` | The commands `init`, `read`, `check`, `save` and `update` |
 | `src/second_brain/template/` | Files that `init` puts in a new wiki. `AGENTS.md` there is for agents inside a wiki. |
 | `plugin/` | The skills, with one manifest each for Claude Code, Codex and Hermes |
 | `tests/` | Run the commands on real Git repositories in temporary folders |
