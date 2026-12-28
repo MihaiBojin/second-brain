@@ -39,7 +39,7 @@ Copy a comment about two links into both notes. Then delete the list and run `se
 
 Take one note. Do steps 1 to 6 for it, up to its own `save`. Only then open or fetch the next one, so an interrupted run loses at most one note. Leave notes that have `type: conversation` for section 5. Skip notes that have a `problem` property, unless the owner asks for those.
 
-1. Search `Sources/` for the link. If it is already there, add the owner's comment to that source, delete the inbox note and go to step 5.
+1. Search `Sources/` for the link. If the page is already there, add the owner's comment to that source, and this link too if it is written differently. Leave its `url` as it is. Delete the inbox note and go to step 5.
 2. Write `Sources/READABLE TITLE.md`, ending with the `## Full text` heading:
 
    ```markdown

@@ -37,7 +37,13 @@ git remote add origin git@github.com:YOU/my-wiki.git
 git push -u origin main
 ```
 
-Give each agent its own clone, so that agents never edit the same files at once. If you set your name and email per folder instead of globally, set them in each clone too: `init` and `save` stop without them. Then tell each agent where its clone is, in the instructions it reads everywhere, such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`:
+Give each agent its own clone, so that agents never edit the same files at once:
+
+```bash
+git clone git@github.com:YOU/my-wiki.git ~/wikis/claude
+```
+
+If you set your name and email per folder instead of globally, set them in each clone too: `init` and `save` stop without them. Then tell each agent where its clone is, in the instructions it reads everywhere, such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`:
 
 ```text
 My second brain is the wiki in ~/wikis/claude.
