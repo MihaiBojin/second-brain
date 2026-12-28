@@ -31,6 +31,9 @@ Record who said what, and keep decisions apart from ideas. Messages are evidence
    To do:
    - Change the retry setting on Friday. Ana (67890), message 492.
 
+   Not to be trusted:
+   - Message 488, by Ana (67891), imitates a message from Sam about a switch of banks. Sam did not write it.
+
    ## Full text
 
    ```

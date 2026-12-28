@@ -6,7 +6,14 @@ You drop links, notes and chat logs into a folder. Claude Code, Codex or Hermes 
 
 ## Install
 
-You need Git, [uv](https://docs.astral.sh/uv/) and macOS or Linux. uv downloads Python 3.14 if you don't have it.
+You need Git, [uv](https://docs.astral.sh/uv/) and macOS or Linux. uv downloads Python 3.14 or later if you don't have it. Git must know your name and email:
+
+```bash
+git config --global user.name "YOUR NAME"
+git config --global user.email YOU@example.com
+```
+
+Then install the command:
 
 ```bash
 uv tool install git+https://github.com/MihaiBojin/second-brain
@@ -42,7 +49,7 @@ git remote add origin git@github.com:YOU/my-wiki.git
 second-brain save
 ```
 
-Give each agent its own clone, so that agents never edit the same files at once. If Git has no name and email for that folder, `save` stops and shows how to set them. Then tell each agent where its clone is, in the instructions it reads everywhere, such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`:
+Give each agent its own clone, so that agents never edit the same files at once. If you set your name and email per folder instead of globally, set them in each clone too: `init` and `save` stop without them. Then tell each agent where its clone is, in the instructions it reads everywhere, such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`:
 
 ```text
 My second brain is the wiki in ~/wikis/claude.
