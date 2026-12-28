@@ -9,13 +9,19 @@ Plain Markdown notes that the owner and several AI agents keep together. People 
 | `Sources/` | One note per source: its link, a short summary, then its full text |
 | `Wiki/` | Pages that add something no single source says |
 
+## Answering a question
+
+You need no skill for this. Run `second-brain read WORD WORD WORD` with two to six words from the question or for the same thing. It gets the other agents' changes, then prints the best pages and the matching parts of sources. One call is usually enough.
+
+Answer first, then link every note you used. Give the current value of a fact and its start date. In a chat, say who decided it. Say when notes disagree or don't answer.
+
 ## Before you change anything
 
 This wiki needs the `second-brain` plugin, version {version} or newer. Its skills hold the full rules:
 
 - `ingest` processes links and notes from `Inbox/`.
 - `ingest-chat` processes chat logs from `Inbox/`.
-- `query` answers questions from the wiki.
+- `query` answers questions when you work outside this folder.
 
 Load the skill that fits the task. If the skills are missing, or `second-brain check --plugin VERSION` says that yours are too old, stop, say so before anything else and show the command for your client:
 
