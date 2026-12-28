@@ -1,27 +1,82 @@
 import os
+import shutil
 import subprocess
+import sys
+from types import SimpleNamespace
 
+import pytest
 from second_brain import cli
 from test_init_update import REPO
 
 COMMAND = REPO / "plugin/bin/second-brain"
 
 
-def test_the_plugin_runs_its_own_command_with_nothing_installed(tmp_path):
-    env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTHONPATH")}
-    before = sorted(REPO.glob("plugin/**/*.pyc"))
+@pytest.fixture
+def computer(tmp_path):
+    """A computer that has only Git and the programs a test adds."""
+    programs = tmp_path / "bin"
+    programs.mkdir()
+
+    def add(name, target=None, script=""):
+        if target:
+            (programs / name).symlink_to(target)
+        else:
+            (programs / name).write_text(f"#!/bin/sh\n{script}\n")
+            (programs / name).chmod(0o755)
 
     def run(*args, folder=tmp_path):
-        result = subprocess.run(
-            [COMMAND, *args], cwd=folder, env=env, capture_output=True, text=True
+        env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTHONPATH")}
+        return subprocess.run(
+            [COMMAND, *args],
+            cwd=folder,
+            env=env | {"PATH": str(programs)},
+            capture_output=True,
+            text=True,
         )
-        assert result.returncode == 0, result.stderr
-        return result.stdout
 
-    assert run("--version") == f"second-brain {cli.VERSION}\n"
-    assert "Created a blank wiki" in run("init", "wiki")
-    run("check", folder=tmp_path / "wiki")
+    for name in ("git", "dirname"):
+        add(name, shutil.which(name))
+    return SimpleNamespace(add=add, run=run)
+
+
+NO_UV = 'echo "uv was used" >&2; exit 9'
+
+
+def test_the_plugin_runs_with_python_and_nothing_else(computer, tmp_path):
+    computer.add("python3", sys.executable)
+    before = sorted(REPO.glob("plugin/**/*.pyc"))
+
+    result = computer.run("--version")
+    assert (result.stdout, result.stderr) == (f"second-brain {cli.VERSION}\n", "")
+    assert "Created a blank wiki" in computer.run("init", "wiki").stdout
+    result = computer.run("check", folder=tmp_path / "wiki")
+    assert result.returncode == 0, result.stderr
     assert sorted(REPO.glob("plugin/**/*.pyc")) == before
+
+
+def test_the_plugin_skips_an_old_python_and_leaves_uv_alone(computer):
+    computer.add("python3", script="exit 1")
+    computer.add("python3.14", sys.executable)
+    computer.add("uv", script=NO_UV)
+    assert computer.run("--version").stdout == f"second-brain {cli.VERSION}\n"
+
+
+def test_the_plugin_uses_uv_when_every_python_is_old(computer):
+    computer.add("python3", script="exit 1")
+    computer.add("uv", script='echo "$@"')
+    assert "--python >=3.14" in computer.run("--version").stdout
+
+
+def test_the_plugin_says_what_is_missing(computer):
+    result = computer.run("--version")
+    assert result.returncode == 1
+    assert "Python 3.14 or later, or uv" in result.stderr
+
+
+def test_the_plugin_never_runs_code_from_the_wiki(computer, tmp_path):
+    computer.add("python3", sys.executable)
+    (tmp_path / "argparse.py").write_text("raise SystemExit('ran code from the wiki')")
+    assert computer.run("--version").stdout == f"second-brain {cli.VERSION}\n"
 
 
 def test_every_skill_says_where_the_command_is():

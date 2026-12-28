@@ -1,6 +1,16 @@
 #!/bin/sh
 # Runs the command from this plugin's folder, so that nobody has to install it.
 # It writes nothing here, because agents often run it in a sandbox.
+# -P keeps Python from running a file in the wiki that is named like a module.
 lib=$(cd "$(dirname "$0")/../lib" && pwd) || exit
-PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$lib" \
-    exec uv run --quiet --no-project --no-cache --python '>=3.14' python -m second_brain "$@"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$lib"
+for python in python3 python3.14 python3.15; do
+    if "$python" -c 'import sys; sys.exit(sys.version_info < (3, 14))' 2>/dev/null; then
+        exec "$python" -P -m second_brain "$@"
+    fi
+done
+if command -v uv >/dev/null; then
+    exec uv run --quiet --no-project --no-cache --python '>=3.14' python -P -m second_brain "$@"
+fi
+echo "Stop here. second-brain needs Python 3.14 or later, or uv. Ask the owner to install one of them." >&2
+exit 1

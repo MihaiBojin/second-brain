@@ -6,7 +6,7 @@ You drop links, notes and chat logs into a folder. Claude Code, Codex or Hermes 
 
 ## Install
 
-You need Git, [uv](https://docs.astral.sh/uv/) and macOS or Linux. uv downloads Python 3.14 or later if you don't have it. Git must know your name and email:
+You need macOS or Linux, Git, and Python 3.14 or later. If your Python is older, install [uv](https://docs.astral.sh/uv/) instead, which downloads the right one. Git must know your name and email:
 
 ```bash
 git config --global user.name "YOUR NAME"
@@ -25,6 +25,13 @@ Then add the plugin to each agent you use. It contains everything the agent need
 
 ```bash
 uvx --from git+https://github.com/MihaiBojin/second-brain second-brain init my-wiki
+```
+
+Without uv, run it from a copy of this repository:
+
+```bash
+git clone https://github.com/MihaiBojin/second-brain
+second-brain/plugin/bin/second-brain init my-wiki
 ```
 
 This creates a folder with `Inbox/`, `Sources/` and `Wiki/`, the instructions for agents in `AGENTS.md`, and settings for Obsidian. The folder can also be a clone of an empty repository.
