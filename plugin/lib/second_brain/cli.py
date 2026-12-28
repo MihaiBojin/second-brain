@@ -3,7 +3,6 @@
 import argparse
 import difflib
 import fcntl
-import importlib.metadata
 import importlib.resources
 import pathlib
 import re
@@ -12,10 +11,10 @@ import sys
 import tempfile
 import time
 
+from . import VERSION
 from .check import NOTES, find_problems, git, parse
 from .read import read
 
-VERSION = importlib.metadata.version("second-brain")
 TEMPLATE = importlib.resources.files(__package__) / "template"
 PRISTINE = ".second-brain/instructions.md"
 UNFINISHED = ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply")
@@ -73,7 +72,7 @@ def init(folder):
     print("Share it between agents through an empty private Git repository:")
     if not git(folder, "remote"):
         print(f"  git -C '{folder}' remote add origin URL")
-    print(f"  second-brain -C '{folder}' save")
+    print(f"  git -C '{folder}' push -u origin main")
     return 0
 
 
@@ -82,9 +81,19 @@ def version_of(text):
     return tuple(map(int, match.groups())) if match else (0, 0, 0)
 
 
-def old_plugin(root, version):
-    needed = (root / PRISTINE).read_text(encoding="utf-8")
-    return version and version_of(version) < version_of(needed)
+def outdated(root, plugin):
+    """Say which part is too old for the others, or nothing."""
+    if plugin and version_of(plugin) < version_of((root / PRISTINE).read_text(encoding="utf-8")):
+        return (
+            f"The second-brain plugin {plugin} is too old for this wiki. "
+            "Show the owner the update command for this client from AGENTS.md."
+        )
+    if plugin and version_of(plugin) > version_of(VERSION):
+        return (
+            f"The installed second-brain command {VERSION} is older than the plugin {plugin}. "
+            "Show the owner this command: uv tool upgrade second-brain"
+        )
+    return None
 
 
 def update(root):
@@ -287,19 +296,13 @@ def main(argv=None):
         if options.command == "update":
             return update(root)
         if options.command == "read":
-            if old_plugin(root, options.plugin):
-                print(
-                    f"The second-brain plugin {options.plugin} is too old for this wiki. Tell the "
-                    "owner, with the update command for this client from AGENTS.md."
-                )
+            if problem := outdated(root, options.plugin):
+                print(problem)
             print(read(root, options.words))
             return 0
         if options.command == "check":
-            if old_plugin(root, options.plugin):
-                raise Stop(
-                    f"The second-brain plugin {options.plugin} is too old for this wiki. Stop here "
-                    "and show the owner the update command for this client from AGENTS.md."
-                )
+            if problem := outdated(root, options.plugin):
+                raise Stop(f"Stop here. {problem}")
             return 0 if check(root, options.allow_removals) else 1
         return save(root, options.message, options.final, options.allow_removals)
     except Stop as reason:

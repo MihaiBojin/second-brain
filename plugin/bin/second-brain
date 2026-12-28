@@ -1,0 +1,6 @@
+#!/bin/sh
+# Runs the command from this plugin's folder, so that nobody has to install it.
+# It writes nothing here, because agents often run it in a sandbox.
+lib=$(cd "$(dirname "$0")/../lib" && pwd) || exit
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$lib" \
+    exec uv run --quiet --no-project --no-cache --python '>=3.14' python -m second_brain "$@"

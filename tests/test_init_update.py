@@ -4,7 +4,6 @@ import pathlib
 import tomllib
 
 from conftest import git
-
 from second_brain import cli
 
 REPO = pathlib.Path(__file__).parents[1]
@@ -68,6 +67,7 @@ def test_every_file_names_the_same_version():
     version = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]["version"]
     for manifest in ("plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
         assert json.loads((REPO / "plugin" / manifest).read_text())["version"] == version
+    assert version == cli.VERSION
     skills = sorted((REPO / "plugin/skills").glob("*/SKILL.md"))
     assert [s.parent.name for s in skills] == ["ingest", "ingest-chat", "query"]
     for skill in skills:
