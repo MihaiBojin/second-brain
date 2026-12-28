@@ -21,7 +21,7 @@ This wiki needs the `second-brain` plugin, version {version} or newer. Its skill
 
 - `ingest` processes links and notes from `Inbox/`.
 - `ingest-chat` processes chat logs from `Inbox/`.
-- `query` answers questions when you work outside this folder.
+- `query` answers questions when you work outside this folder or your shell does not find `second-brain`.
 
 Load the skill that fits the task. If the skills are missing, or `second-brain check --plugin VERSION` says that yours are too old, stop, say so before anything else and show the command for your client:
 
@@ -49,7 +49,7 @@ Without the right plugin, only answer questions and add links to `Inbox/`.
 2. `second-brain save -m "What changed"` checks, commits, pulls and pushes. It saves at most once a minute and holds later changes for the next save.
 3. End your work with `second-brain save --final -m "What changed"`. It waits until it can save.
 
-Use these commands instead of `git commit` and `git push`. If `save` reports a conflict branch, stop and tell the owner its name. Use `--allow-removals`, or allow a secret that `check` found, only when the owner asked for that.
+The plugin contains the command, and its skills say where. Use it instead of `git commit` and `git push`. If `save` reports a conflict branch, stop and tell the owner its name. Use `--allow-removals`, or allow a secret that `check` found, only when the owner asked for that.
 
 ## The owner's rules
 

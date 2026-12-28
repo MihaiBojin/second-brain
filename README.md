@@ -13,13 +13,7 @@ git config --global user.name "YOUR NAME"
 git config --global user.email YOU@example.com
 ```
 
-Then install the command:
-
-```bash
-uv tool install git+https://github.com/MihaiBojin/second-brain
-```
-
-Then add the plugin to each agent you use:
+Then add the plugin to each agent you use. It contains everything the agent needs:
 
 | Agent | Command |
 | --- | --- |
@@ -27,16 +21,10 @@ Then add the plugin to each agent you use:
 | Codex | `codex plugin marketplace add MihaiBojin/second-brain && codex plugin add second-brain@second-brain-marketplace` |
 | Hermes | `hermes plugins install MihaiBojin/second-brain/plugin --enable` |
 
-Codex keeps `.git` read-only, so it asks you before each save, and `read` cannot get new changes. To avoid both, add this line to `~/.codex/rules/default.rules`. It lets these two commands run outside the Codex sandbox:
-
-```python
-prefix_rule(pattern=["second-brain", ["save", "read"]], decision="allow")
-```
-
 ## Create a wiki
 
 ```bash
-second-brain init my-wiki
+uvx --from git+https://github.com/MihaiBojin/second-brain second-brain init my-wiki
 ```
 
 This creates a folder with `Inbox/`, `Sources/` and `Wiki/`, the instructions for agents in `AGENTS.md`, and settings for Obsidian. The folder can also be a clone of an empty repository.
@@ -46,7 +34,7 @@ Create an empty private repository, then share the wiki through it:
 ```bash
 cd my-wiki
 git remote add origin git@github.com:YOU/my-wiki.git
-second-brain save
+git push -u origin main
 ```
 
 Give each agent its own clone, so that agents never edit the same files at once. If you set your name and email per folder instead of globally, set them in each clone too: `init` and `save` stop without them. Then tell each agent where its clone is, in the instructions it reads everywhere, such as `~/.claude/CLAUDE.md` or `~/.codex/AGENTS.md`:
@@ -68,6 +56,12 @@ The agent keeps the full text of each source and a short summary in `Sources/`. 
 Chat logs need a [fixed format](plugin/skills/ingest-chat/SKILL.md#log-format), so that a program can export them and nobody can fake a message.
 
 ## Commands
+
+Agents run these commands from the plugin. To use them yourself, install them too:
+
+```bash
+uv tool install git+https://github.com/MihaiBojin/second-brain
+```
 
 | Command | What it does |
 | --- | --- |
@@ -92,6 +86,12 @@ It also finds changed source text, links lost from the inbox, the same link adde
 
 `save` never pushes a wiki that fails `check`. When two clones changed one wiki page, `save` combines their `sources` lists and keeps the newest `updated` date. If they changed the same lines elsewhere, `save` puts your version on a branch named `conflict-...` and tells you.
 
+Codex keeps `.git` read-only, so it asks you before each save, and `read` cannot get new changes. To avoid both, install the command as above and add this line to `~/.codex/rules/default.rules`. It lets these two commands run outside the Codex sandbox:
+
+```python
+prefix_rule(pattern=["second-brain", ["save", "read"]], decision="allow")
+```
+
 `read` finds other forms of a word, so `retry` also finds "retries". It gets new changes from the remote first and still works offline.
 
 ## Limits
@@ -103,12 +103,9 @@ It also finds changed source text, links lost from the inbox, the same link adde
 
 ## Update
 
-```bash
-uv tool upgrade second-brain
-second-brain -C my-wiki update
-```
+`AGENTS.md` in your wiki lists the command that updates the plugin in each agent. Then ask an agent to run `second-brain update` in the wiki. It brings `AGENTS.md` to the same version.
 
-`AGENTS.md` in your wiki lists the command that updates the plugin in each agent.
+If you installed the command too, run `uv tool upgrade second-brain`.
 
 ## Contributing
 

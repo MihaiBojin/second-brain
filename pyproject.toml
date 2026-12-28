@@ -23,6 +23,9 @@ dev = ["pytest==9.1.1", "pytest-xdist==3.8.0", "ruff==0.16.6"]
 requires = ["uv_build>=0.14.0,<0.15"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-root = "plugin/lib"
+
 [tool.ruff]
 line-length = 100
 
