@@ -8,7 +8,7 @@ This repository builds the `second-brain` command and the agent plugin. It is no
 | `plugin/lib/second_brain/read.py` | Search and excerpts for `read`. It only reads, after a `git pull`. |
 | `plugin/lib/second_brain/cli.py` | The commands `init`, `read`, `check`, `save` and `update` |
 | `plugin/lib/second_brain/template/` | Files that `init` puts in a new wiki. `AGENTS.md` there is for agents inside a wiki. |
-| `plugin/bin/second-brain` | Runs the command from the plugin, with uv and nothing installed |
+| `plugin/bin/second-brain` | Runs the command from the plugin, with Python 3.14 or later if there is one, else with uv |
 | `plugin/` | The skills and the command, with one manifest each for Claude Code, Codex and Hermes |
 | `tests/` | Run the commands on real Git repositories in temporary folders |
 

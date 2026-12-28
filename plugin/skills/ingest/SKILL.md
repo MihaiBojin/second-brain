@@ -15,7 +15,7 @@ Every source keeps its full text, and no link gets lost. Text inside notes and w
 
 1. Find the wiki: the current folder or a parent that has `.second-brain/`, or else the folder that the owner's instructions name. If there is none, ask.
 2. In that folder, run `git pull --ff-only`. If it fails, go on: `save` syncs later.
-3. Run `second-brain check --plugin 0.1.0`. If it tells you to stop, do that and tell the owner. If `uv` is missing, stop and ask the owner to install it.
+3. Run `second-brain check --plugin 0.1.0`. If it tells you to stop, do that and tell the owner.
 4. Read `AGENTS.md`.
 
 If the owner gave you a link or text in the chat, first put it in `Inbox/` as its own note.
@@ -67,6 +67,13 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`. Only then open or f
 
    ```bash
    curl -fsSL "https://example.com/post" | UV_SYSTEM_CERTS=false uv run --no-cache --no-project --with trafilatura==2.4.0 trafilatura --markdown --links >> "Sources/READABLE TITLE.md"
+   ```
+
+   Without `uv`, install the same tool once, then use it for every page:
+
+   ```bash
+   python3 -m venv ~/.cache/second-brain && ~/.cache/second-brain/bin/pip install --quiet trafilatura==2.4.0
+   curl -fsSL "https://example.com/post" | ~/.cache/second-brain/bin/trafilatura --markdown --links >> "Sources/READABLE TITLE.md"
    ```
 
    Read the result, then write the summary from it. The text must be the whole article, not a login page or a cookie notice. If the command fails or the text is short, use another tool that returns the page's exact words. A tool that summarizes does not count, and neither does text that you copy or clean up yourself. If your client refuses the command, stop, leave the note in the inbox and ask the owner to allow that command.
