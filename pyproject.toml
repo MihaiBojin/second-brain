@@ -28,6 +28,7 @@ module-root = "plugin/lib"
 
 [tool.ruff]
 line-length = 100
+src = ["plugin/lib", "tests"]
 
 [tool.ruff.lint]
 select = ["B", "C4", "E", "F", "I", "RUF", "SIM", "UP", "W"]

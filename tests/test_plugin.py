@@ -5,6 +5,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
+
 from second_brain import cli
 from test_init_update import REPO
 
