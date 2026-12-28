@@ -35,7 +35,7 @@ Copy a comment about two links into both notes. Then delete the list and run `se
 
 ## 3. Process one inbox note at a time
 
-Finish each note before you start the next. Leave notes that have `type: conversation` for section 5. Skip notes that have a `problem` property, unless the owner asks for those.
+Take one note. Do steps 1 to 6 for it, up to its own `save`. Only then open or fetch the next one, so an interrupted run loses at most one note. Leave notes that have `type: conversation` for section 5. Skip notes that have a `problem` property, unless the owner asks for those.
 
 1. Search `Sources/` for the link. If it is already there, add the owner's comment to that source, delete the inbox note and go to step 5.
 2. Write `Sources/READABLE TITLE.md`, ending with the `## Full text` heading:
@@ -53,16 +53,18 @@ Finish each note before you start the next. Leave notes that have `type: convers
 
    ## Owner's comment
 
-   The owner's words, unchanged. Answer a question here, under it. Leave this section out if there is no comment.
+   The owner's words, unchanged. Leave this section out if there is no comment.
+
+   **Answer:** Your answer, if the comment asks something. Only this paragraph is yours.
 
    ## Full text
 
    ```
 
-3. Append the full text without retyping it:
+3. Append the full text without retyping it. Run this command on its own, with nothing added, so that sandboxes allow it:
 
    ```bash
-   uvx trafilatura@2.4.0 -u "https://example.com/post" --markdown --links >> "Sources/READABLE TITLE.md"
+   curl -fsSL "https://example.com/post" | UV_SYSTEM_CERTS=false uv run --no-cache --no-project --with trafilatura==2.4.0 trafilatura --markdown --links >> "Sources/READABLE TITLE.md"
    ```
 
    Read the result, then write the summary from it. The text must be the whole article, not a login page or a cookie notice. If the command fails or the text is short, use another tool that returns the page's exact words. A tool that summarizes does not count.
