@@ -111,3 +111,14 @@ def test_nothing_is_committed_under_a_guessed_name(tmp_path, wiki, monkeypatch, 
     assert cli.main(["init", str(tmp_path / "new")]) == 1
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "gitconfig"))
     assert cli.main(["init", str(tmp_path / "new")]) == 0
+
+
+def test_install_commands_use_the_marketplace_name():
+    for manifest in (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"):
+        name = json.loads((REPO / manifest).read_text())["name"]
+        for text in ((REPO / "README.md").read_text(), cli.instructions()):
+            assert f"claude plugin install second-brain@{name}`" in text
+            assert f"codex plugin add second-brain@{name}`" in text
+        assert f"claude plugin marketplace update {name}`" in cli.instructions()
+        assert f"claude plugin update second-brain@{name}`" in cli.instructions()
+        assert f"codex plugin marketplace upgrade {name}`" in cli.instructions()
