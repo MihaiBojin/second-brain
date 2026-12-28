@@ -167,3 +167,79 @@ def test_a_held_message_reaches_the_commit_that_carries_its_change(pair):
     one.later()
     assert one.run("save", "-m", "Add D") == 0
     assert one.git("log", "-1", "--format=%B") == "Add D"
+
+
+def fact(name, value, source):
+    return f"## {name}\n\n- 2026-03-01 to now: {value} ([{source}](../Sources/{source}.md))\n\n"
+
+
+def settings(pair):
+    """Both clones start from one facts page; then each changes a different fact."""
+    one, two = pair
+    one.source("Old")
+    body = fact("Retries", 5, "Old") + fact("Timeout", 2, "Old") + fact("Pool", 20, "Old")
+    one.page("Settings", "facts", ["Old"], body)
+    assert one.run("save") == 0
+    two.git("pull", "-q")
+    one.later()
+    one.source("Chat", url="https://example.com/chat", text="Three retries.")
+    two.source("Note", url="https://example.com/note", text="Thirty connections.")
+    one.page("Settings", "facts", ["Old", "Chat"], body.replace("now: 5 ([Old", "now: 3 ([Old"))
+    two.page("Settings", "facts", ["Old", "Note"], body.replace("now: 20", "now: 30"))
+    return one, two
+
+
+def test_changes_to_different_facts_on_one_page_both_land(pair):
+    one, two = settings(pair)
+    path = two.root / "Wiki/Settings.md"
+    path.write_text(path.read_text().replace("updated: 2026-12-28", "updated: 2026-12-29"))
+    assert one.run("save") == 0
+    assert two.run("save") == 0, two.output
+    page = two.git("show", "origin/main:Wiki/Settings.md")
+    assert "now: 3 " in page and "now: 30 " in page
+    assert page.count("sources:") == 1 and page.count("updated:") == 1
+    assert "updated: 2026-12-29" in page
+    assert [page.count(f"[[Sources/{name}]]") for name in ("Old", "Chat", "Note")] == [1, 1, 1]
+    assert two.git("branch", "--list", "conflict-*") == ""
+
+
+def test_changes_to_the_same_fact_go_to_a_conflict_branch(pair):
+    one, two = settings(pair)
+    path = two.root / "Wiki/Settings.md"
+    path.write_text(path.read_text().replace("now: 5", "now: 4"))
+    assert one.run("save") == 0
+    assert two.run("save") == 1
+    assert "Wiki/Settings.md" in two.output
+    branch = two.git("branch", "--list", "conflict-*").strip()
+    assert "now: 4" in two.git("show", f"origin/{branch}:Wiki/Settings.md")
+    assert two.git("status", "--porcelain") == ""
+    assert two.git("rev-parse", "main") == two.git("rev-parse", "origin/main")
+
+
+def test_a_source_that_one_clone_took_off_the_list_stays_off(pair):
+    one, two = settings(pair)
+    path = one.root / "Wiki/Settings.md"
+    path.write_text(path.read_text().replace('  - "[[Sources/Old]]"\n', ""))
+    assert one.run("save") == 0
+    assert two.run("save") == 0, two.output
+    page = two.git("show", "origin/main:Wiki/Settings.md")
+    assert "[[Sources/Old]]" not in page
+    assert "[[Sources/Chat]]" in page and "[[Sources/Note]]" in page
+
+
+def test_several_unpushed_saves_that_clash_on_the_list_all_land(pair):
+    one, two = settings(pair)
+    address = two.git("remote", "get-url", "origin")
+    two.git("remote", "set-url", "origin", "/nowhere")
+    assert two.run("save", "-m", "First") == 1
+    two.later()
+    two.source("More", url="https://example.com/more", text="More.")
+    path = two.root / "Wiki/Settings.md"
+    path.write_text(path.read_text().replace('Note]]"\n', 'Note]]"\n  - "[[Sources/More]]"\n'))
+    assert two.run("save", "-m", "Second") == 1
+    two.git("remote", "set-url", "origin", address)
+    assert one.run("save") == 0
+    assert two.run("save") == 0, two.output
+    page = two.git("show", "origin/main:Wiki/Settings.md")
+    assert all(f"[[Sources/{name}]]" in page for name in ("Old", "Chat", "Note", "More"))
+    assert two.git("log", "-2", "--format=%s", "origin/main").split() == ["Second", "First"]

@@ -12,7 +12,7 @@ import sys
 import tempfile
 import time
 
-from .check import NOTES, find_problems, git
+from .check import NOTES, find_problems, git, parse
 
 VERSION = importlib.metadata.version("second-brain")
 TEMPLATE = importlib.resources.files(__package__) / "template"
@@ -183,25 +183,70 @@ def publish(root, branch, marker, allow_removals):
 
 
 def rebase(root, branch, shared):
-    try:
-        git(root, "rebase", "-q", shared)
-    except subprocess.CalledProcessError:
-        clashes = git(root, "diff", "--name-only", "--diff-filter=U").split("\n")
-        if not any(clashes):
-            raise
-        git(root, "rebase", "--abort")
-        rescue = "conflict-" + git(root, "rev-parse", "--short", "HEAD").strip()
-        git(root, "branch", rescue)
-        # --keep refuses to touch a file that someone edited since the commit.
-        git(root, "reset", "-q", "--keep", shared)
-        git(root, "push", "-q", "origin", rescue, ok=range(256))
-        pushed = git(root, "for-each-ref", f"refs/remotes/origin/{rescue}")
-        where = "here and in the shared repository" if pushed else "on this computer only"
-        raise Stop(
-            f"Not saved to {branch}. This work is on branch {rescue} ({where}).\n"
-            "It clashes with newer versions of:\n  " + "\n  ".join(filter(None, clashes)) + "\n"
-            "Tell the owner. The clone now has the newest shared version."
-        ) from None
+    step = ["-q", shared]
+    while True:
+        try:
+            git(root, "-c", "core.editor=true", "rebase", *step)
+            return
+        except subprocess.CalledProcessError:
+            names = git(root, "diff", "--name-only", "--diff-filter=U", "-z").split("\0")
+            clashes = [path for path in names if path]
+            if not clashes:
+                git(root, "rebase", "--abort", ok=range(256))
+                raise
+            merged = {path: merge_page(root, path) for path in clashes}
+            if None in merged.values():
+                break
+            for path, text in merged.items():
+                (root / path).write_text(text, encoding="utf-8")
+                git(root, "add", "--", path)
+            step = ["--continue"]
+    give_way(root, branch, shared, clashes)
+
+
+def merge_page(root, path):
+    """Merge a wiki page whose versions clash only in `sources` or `updated`; otherwise None."""
+    if not path.startswith("Wiki/"):
+        return None
+    # Git's stages: 2 is the shared version, 1 the common ancestor, 3 this clone's version.
+    texts = [git(root, "show", f":{stage}:{path}", ok=(0, 128)) for stage in (2, 1, 3)]
+    pages = [parse(text)[0] for text in texts]
+    if not all(isinstance(page.get("sources"), list) and page.get("updated") for page in pages):
+        return None
+    shared, base, own = (page["sources"] for page in pages)
+    sources = [link for link in shared if link in own or link not in base]
+    sources += [link for link in own if link not in base and link not in shared]
+    listed = "sources:\n" + "".join(f'  - "{link}"\n' for link in sources)
+    updated = "updated: " + max(page["updated"] for page in pages)
+    with tempfile.TemporaryDirectory() as folder:
+        files = [pathlib.Path(folder, name) for name in ("shared", "base", "own")]
+        for file, text in zip(files, texts, strict=True):
+            text = re.sub(
+                r"^sources:.*\n(?:[ \t]*- .*\n)*", lambda _: listed, text, count=1, flags=re.M
+            )
+            text = re.sub(r"^updated:.*", lambda _: updated, text, count=1, flags=re.M)
+            file.write_text(text, encoding="utf-8")
+        try:
+            return git(root, "merge-file", "-p", *map(str, files))
+        except subprocess.CalledProcessError:
+            return None
+
+
+def give_way(root, branch, shared, clashes):
+    """Move this clone's work to a conflict branch and return to the shared version."""
+    git(root, "rebase", "--abort")
+    rescue = "conflict-" + git(root, "rev-parse", "--short", "HEAD").strip()
+    git(root, "branch", rescue)
+    # --keep refuses to touch a file that someone edited since the commit.
+    git(root, "reset", "-q", "--keep", shared)
+    git(root, "push", "-q", "origin", rescue, ok=range(256))
+    pushed = git(root, "for-each-ref", f"refs/remotes/origin/{rescue}")
+    where = "here and in the shared repository" if pushed else "on this computer only"
+    raise Stop(
+        f"Not saved to {branch}. This work is on branch {rescue} ({where}).\n"
+        "It clashes with newer versions of:\n  " + "\n  ".join(clashes) + "\n"
+        "Tell the owner. The clone now has the newest shared version."
+    )
 
 
 def main(argv=None):
