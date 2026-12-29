@@ -71,7 +71,7 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`. Only then open or f
    second-brain video "https://youtu.be/ID" >> "Sources/CATEGORY/READABLE TITLE.md"
    ```
 
-   It takes about a minute for each 5 minutes of video, and longer the first time, when it downloads a model of 1.5 GB. Run it in the background if your client stops long commands. "No speech." means that the video has only music or silence: say so under **Limits:**. It cannot read text that is only on the screen. If a title says too little, rename the source after what the video is about.
+   It takes about a minute for each 5 minutes of video, and longer the first time, when it downloads a model of 1.5 GB. Run it in the background if your client stops long commands. "No speech." means that the video has only music or silence: say so under **Limits:**. It cannot read text that is only on the screen. When the text shows that the title or the category is wrong, rename or move the source before you save.
 
    For a page, first run `command -v uv`. If it prints a path, use this command:
 
