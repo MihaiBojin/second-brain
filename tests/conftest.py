@@ -5,6 +5,10 @@ import pytest
 
 from second_brain.cli import main
 
+SUMMARY = (
+    "Short.\n\n**Key points:**\n- One.\n\n**What to learn from it:** Two.\n\n**Limits:** None."
+)
+
 
 def git(folder, *args):
     result = subprocess.run(["git", *args], cwd=folder, capture_output=True, text=True, check=True)
@@ -23,11 +27,24 @@ class Clone:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
 
-    def source(self, name, url="https://example.com/a", text="The whole article."):
+    def read(self, path):
+        return (self.root / path).read_text(encoding="utf-8")
+
+    def read_log(self):
+        return self.read("log.md")
+
+    def source(
+        self,
+        name,
+        url="https://example.com/a",
+        text="The whole article.",
+        tags="[one, two]",
+        summary=SUMMARY,
+    ):
         self.write(
             f"Sources/{name}.md",
-            f"---\ntype: source\nurl: {url}\ncreated: 2026-12-28\n---\n"
-            f"## Summary\n\nShort.\n\n## Full text\n\n{text}\n",
+            f"---\ntype: source\nurl: {url}\ncreated: 2026-12-28\ntags: {tags}\n---\n"
+            f"## Summary\n\n{summary}\n\n## Full text\n\n{text}\n",
         )
 
     def page(self, name, kind, sources, body="Words."):
@@ -35,7 +52,7 @@ class Clone:
         self.write(
             f"Wiki/{name}.md",
             f"---\ntype: {kind}\ncreated: 2026-12-28\nupdated: 2026-12-28\n"
-            f"sources:\n{listed}---\n{body}\n",
+            f"tags: [one, two]\nsources:\n{listed}---\n{body}\n",
         )
 
     def run(self, *args):

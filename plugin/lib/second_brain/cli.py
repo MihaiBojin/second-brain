@@ -1,11 +1,13 @@
-"""The second-brain command: create, read, check, save and update a wiki."""
+"""The second-brain command: create, read, check, save and update a wiki, and transcribe videos."""
 
 import argparse
 import difflib
 import fcntl
 import importlib.resources
+import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,10 +15,14 @@ import time
 
 from . import VERSION
 from .check import NOTES, find_problems, git, parse
-from .read import read
+from .log import LOG, QUERIES, merge_log, remember_query, write_entries
+from .read import outline, read
 
 TEMPLATE = importlib.resources.files(__package__) / "template"
 PRISTINE = ".second-brain/instructions.md"
+# YouTube often breaks older versions of yt-dlp, so it has no fixed version. It needs deno there.
+# The newest av does not work with faster-whisper 1.2.1.
+VIDEO_PACKAGES = ("yt-dlp[default,deno]", "faster-whisper==1.2.1", "av<17")
 UNFINISHED = ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply")
 
 
@@ -93,7 +99,27 @@ def outdated(root, plugin):
             f"The installed second-brain command {VERSION} is older than the plugin {plugin}. "
             "Show the owner this command: uv tool upgrade second-brain"
         )
+    if plugin and version_of(plugin) > version_of((root / PRISTINE).read_text(encoding="utf-8")):
+        return f"AGENTS.md is older than the plugin {plugin}. Run: second-brain update"
     return None
+
+
+def video(link):
+    """Print a video's description and transcript. The work happens on this computer."""
+    if not re.match(r"https?://", link):
+        raise Stop(f"A video link starts with http:// or https://: {link}")
+    uv = shutil.which("uv")
+    if not uv:
+        raise Stop("Transcribing a video needs uv. Ask the owner to install it: docs.astral.sh/uv")
+    packages = [part for package in VIDEO_PACKAGES for part in ("--with", package)]
+    script = pathlib.Path(__file__).with_name("video.py")
+    command = [uv, "run", "--quiet", "--no-project", "--python", "3.12", *packages]
+    # In an empty folder, neither uv nor Python reads files from the wiki.
+    with tempfile.TemporaryDirectory() as folder:
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        return subprocess.run(
+            [*command, "python", "-P", script, link], cwd=folder, env=env
+        ).returncode
 
 
 def update(root):
@@ -156,13 +182,20 @@ def save(root, message, final, allow_removals):
                 return 0
             if wait > 0:
                 time.sleep(wait)
-                if not check(root, allow_removals):
-                    return 1
+            earlier = held.read_text(encoding="utf-8") if held.exists() else ""
+            log = root / LOG
+            before = log.read_bytes() if log.exists() else None
             git(root, "add", "-A")
-            if held.exists():
-                message += "\n\nAlso in this save:\n" + held.read_text(encoding="utf-8")
+            write_entries(root, private, message, earlier)
+            if not check(root, allow_removals):
+                log.unlink() if before is None else log.write_bytes(before)
+                return 1
+            git(root, "add", "-A")
+            if earlier:
+                message += "\n\nAlso in this save:\n" + earlier
             git(root, "commit", "-q", "-m", message)
             held.unlink(missing_ok=True)
+            (private / QUERIES).unlink(missing_ok=True)
         if "origin" not in git(root, "remote").split():
             marker.touch()
             print("Saved on this computer only: the wiki has no remote named origin.")
@@ -220,11 +253,13 @@ def rebase(root, branch, shared):
 
 
 def merge_page(root, path):
-    """Merge a wiki page whose versions clash only in `sources` or `updated`; otherwise None."""
-    if not path.startswith("Wiki/"):
+    """Merge the log, or a wiki page that clashes only in `sources` or `updated`; otherwise None."""
+    if path != LOG and not path.startswith("Wiki/"):
         return None
     # Git's stages: 2 is the shared version, 1 the common ancestor, 3 this clone's version.
     texts = [git(root, "show", f":{stage}:{path}", ok=(0, 128)) for stage in (2, 1, 3)]
+    if path == LOG:
+        return merge_log(*texts)
     pages = [parse(text)[0] for text in texts]
     if not all(isinstance(page.get("sources"), list) and page.get("updated") for page in pages):
         return None
@@ -274,6 +309,9 @@ def main(argv=None):
     commands.add_parser("update", help="bring AGENTS.md to this version and keep your edits")
     reading = commands.add_parser("read", help="print what the notes say about a few words")
     reading.add_argument("words", metavar="WORD", nargs="+")
+    commands.add_parser("outline", help="list the categories and tags in use")
+    watching = commands.add_parser("video", help="print a video's description and transcript")
+    watching.add_argument("link", metavar="LINK")
     checking = commands.add_parser("check", help="list problems that a program can prove")
     for command in (reading, checking):
         command.add_argument(
@@ -292,6 +330,8 @@ def main(argv=None):
     try:
         if options.command == "init":
             return init(pathlib.Path(options.new).expanduser().absolute())
+        if options.command == "video":
+            return video(options.link)
         root = find_wiki(pathlib.Path(options.folder).expanduser().resolve())
         if options.command == "update":
             return update(root)
@@ -299,6 +339,11 @@ def main(argv=None):
             if problem := outdated(root, options.plugin):
                 print(problem)
             print(read(root, options.words))
+            private = pathlib.Path(git(root, "rev-parse", "--absolute-git-dir").strip())
+            remember_query(private, options.words)
+            return 0
+        if options.command == "outline":
+            print(outline(root))
             return 0
         if options.command == "check":
             if problem := outdated(root, options.plugin):

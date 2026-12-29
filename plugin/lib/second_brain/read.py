@@ -1,5 +1,6 @@
 """Print what a wiki says about a few words, short enough for an agent to read in one go."""
 
+import collections
 import math
 import re
 import subprocess
@@ -70,6 +71,24 @@ def shorten(path, text, patterns):
     summary = f"{properties.get('url') or ''}\n{own_words(body)}".strip()[:1500]
     rest = passages(original, patterns, SOURCE_SIZE - len(summary))
     return f"{summary}\n\n## Full text\n\n{rest}"
+
+
+def outline(root):
+    """The categories and tags in use, with the number of notes that have each."""
+    output = update(root)
+    folders, tags = collections.Counter(), collections.Counter()
+    for file in [*(root / "Sources").rglob("*.md"), *(root / "Wiki").rglob("*.md")]:
+        path = file.relative_to(root)
+        if path.parts[0] == "Sources":
+            folders["/".join(path.parts[1:-1]) or "(no category)"] += 1
+        found = parse(file.read_text(encoding="utf-8", errors="replace"))[0].get("tags") or []
+        tags.update(found if isinstance(found, list) else [found])
+    for title, counts in (("Categories in Sources/", folders), ("Tags", tags)):
+        ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+        output += [f"{title}:", *(f"{count:5}  {name}" for name, count in ranked), ""]
+        if not counts:
+            output[-1] = f"  No {title.split()[0].lower()} yet."
+    return "\n".join(output).rstrip()
 
 
 def read(root, words):

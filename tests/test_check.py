@@ -1,5 +1,7 @@
 import pytest
 
+from conftest import SUMMARY
+
 AWS_KEY = "AKIA" + "Q7RZ2MNB4KLP9XYT"
 
 CHAT = """---
@@ -215,7 +217,8 @@ def test_a_good_chat_log_passes_and_must_survive_word_for_word(wiki):
     properties, log = CHAT.split("---\n\n", 1)
     (wiki.root / "Inbox/chat.md").unlink()
     assert "chat.md" in problems(wiki)
-    head = properties + "created: 2026-12-28\n---\n\n## Summary\n\nRetries.\n\n## Full text\n\n"
+    head = f"{properties}created: 2026-12-28\ntags: [retries, payments]\n---\n\n"
+    head += f"## Summary\n\n{SUMMARY}\n\n## Full text\n\n"
     wiki.write("Sources/Chat.md", head + log.replace("three", "four"))
     assert "chat.md" in problems(wiki)
     wiki.write("Sources/Chat.md", head + log)

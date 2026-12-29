@@ -62,9 +62,14 @@ Put anything in `Inbox/`: one link, a file with twenty links and your comments, 
 
 - "Process my inbox."
 - "Add https://example.com/post to my second brain."
+- "Add this video: https://youtu.be/ID."
 - "What does my second brain say about retries?"
 
-The agent keeps the full text of each source and a short summary in `Sources/`. It adds a page to `Wiki/` only for a comparison, a thesis, or facts that change over time.
+The agent keeps the full text of each source in `Sources/`, with a summary that always has the same parts: what it is, the key points, what to learn from it, and its limits. Each note is in a folder for its category, such as `Sources/Recipes/`, and has a few tags that connect it to notes in other folders. An agent creates a new category when none fits, and tells you.
+
+For a video, the full text is its description and a transcript of the speech. Your own computer makes the transcript with [Whisper](https://github.com/SYSTRAN/faster-whisper), so the audio goes nowhere else.
+
+The agent adds a page to `Wiki/` only for a comparison, a thesis, or facts that change over time.
 
 Chat logs need a [fixed format](plugin/skills/ingest-chat/SKILL.md#log-format), so that a program can export them and nobody can fake a message.
 
@@ -80,6 +85,8 @@ uv tool install git+https://github.com/MihaiBojin/second-brain
 | --- | --- |
 | `second-brain init FOLDER` | Creates a blank wiki in a new folder |
 | `second-brain read WORDS` | Prints the pages and source passages that match, for an agent to answer from |
+| `second-brain outline` | Lists the categories and tags in use |
+| `second-brain video LINK` | Prints the description and a transcript of a video from YouTube, Instagram and many other sites |
 | `second-brain check` | Lists mistakes that a program can prove, and changes nothing |
 | `second-brain save` | Checks, commits, pulls and pushes, at most once a minute |
 | `second-brain save --final` | Waits until it can save, for the end of a session |
@@ -105,10 +112,15 @@ Codex keeps `.git` read-only, so it asks you before each save, and `read` cannot
 prefix_rule(pattern=["second-brain", ["save", "read"]], decision="allow")
 ```
 
+Each save adds an entry to `log.md`: when, who, and which notes were added, changed or removed. It also lists the words of each `read` since the last save. Two clones that save at once both keep their entries.
+
+`video` needs [uv](https://docs.astral.sh/uv/). The first run downloads a model of 1.5 GB. It then uses about 3 GB of memory and, on an Apple M1 Max, takes about a minute for 5 minutes of video.
+
 `read` finds other forms of a word, so `retry` also finds "retries". It gets new changes from the remote first and still works offline.
 
 ## Limits
 
+- `video` transcribes speech. It does not read text on the screen, and it cannot open a video that needs a login.
 - `read` matches words, not meaning. An agent has to try other words when a note uses different ones.
 - `check` recognizes private keys and the key formats of eight common services. It does not recognize ordinary passwords.
 - It cannot tell whether a summary is right. Every page links to its sources so that you can look.
