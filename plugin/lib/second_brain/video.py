@@ -54,9 +54,13 @@ def transcribe(file):
 
     model = WhisperModel(MODEL, device="cpu", compute_type="int8")
     # The filter drops parts without speech. For music, Whisper invents words.
+    # It also detects the language of each part. Otherwise it forces a video with two languages
+    # into the first one and makes up the rest.
     # Without earlier text as context, it does not repeat a phrase until the end.
-    pieces, info = model.transcribe(file, vad_filter=True, condition_on_previous_text=False)
-    return f"Whisper {MODEL}, {info.language}", paragraphs(piece.text for piece in pieces)
+    pieces, _ = model.transcribe(
+        file, vad_filter=True, multilingual=True, condition_on_previous_text=False
+    )
+    return f"Whisper {MODEL}", paragraphs(piece.text for piece in pieces)
 
 
 def page(info, label, words):
