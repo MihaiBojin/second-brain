@@ -1,10 +1,12 @@
 import json
 import subprocess
+import sys
+from types import SimpleNamespace
 
 import pytest
 
 from second_brain import cli
-from second_brain.video import captions, page, paragraphs, spoken
+from second_brain.video import captions, page, paragraphs, spoken, transcribe
 
 
 def track(name):
@@ -46,6 +48,28 @@ def test_long_speech_is_split_into_paragraphs_without_losing_words():
     assert all(len(part) < 1200 for part in text.split("\n\n"))
     assert all(part.endswith(".") for part in text.split("\n\n"))
     assert max(map(len, paragraphs(["word"] * 1000).split("\n\n"))) < 1200
+
+
+def test_speech_keeps_each_language_and_music_adds_no_words(monkeypatch):
+    options = {}
+
+    class Model:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def transcribe(self, file, **kwargs):
+            options.update(kwargs)
+            return iter(
+                [SimpleNamespace(text=" Never boil it."), SimpleNamespace(text=" Mai.")]
+            ), None
+
+    monkeypatch.setitem(sys.modules, "faster_whisper", SimpleNamespace(WhisperModel=Model))
+    assert transcribe("a.m4a") == ("Whisper large-v3-turbo", "Never boil it. Mai.")
+    assert options == {
+        "vad_filter": True,
+        "multilingual": True,
+        "condition_on_previous_text": False,
+    }
 
 
 def test_the_page_says_what_is_missing():
