@@ -41,6 +41,8 @@ SECRETS = {
 }
 DATE = r"\d{4}(?:-\d\d(?:-\d\d)?)?"
 FACT = re.compile(rf"[-*] ({DATE}) to ({DATE}|now): (.+)")
+TAG = re.compile(r"[^\W_]+(?:-[^\W_]+)*")
+SUMMARY = ("Key points", "What to learn from it", "Limits")
 MESSAGE = re.compile(r"### (\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?Z) \| ([^|]+) \| ([^|]+) \| ([^|]+)")
 
 
@@ -226,8 +228,28 @@ def check_links(path, body, files):
             yield f"Obsidian cannot follow {target}; write $ & + , ; = @ unencoded"
 
 
-def check_note(path, text, files):
-    """Check one note in Sources/ or Wiki/."""
+def check_tags(properties):
+    tags = properties.get("tags") or []
+    tags = tags if isinstance(tags, list) else [tags]
+    if not 2 <= len(set(tags)) == len(tags) <= 5:
+        yield "a new note needs 2 to 5 tags, all different, like: tags: [lamb, grilling]"
+    for tag in tags:
+        # Obsidian does not accept a tag without a letter.
+        if not TAG.fullmatch(tag) or tag != tag.lower() or tag.isdigit():
+            yield f"a tag is lowercase words joined by hyphens, like slow-cooking: {tag}"
+
+
+def check_summary(body):
+    match = re.search(r"^## Summary[ \t]*\n(.*?)(?=^## |\Z)", own_words(body), re.M | re.S)
+    names = "|".join(SUMMARY)
+    parts = re.split(rf"^\*\*({names}):\*\*", match[1] if match else "", flags=re.M)
+    if tuple(parts[1::2]) != SUMMARY or not all(part.strip() for part in parts[::2]):
+        labels = ", ".join(f"**{name}:**" for name in SUMMARY)
+        yield f"a new summary says what the source is, then has {labels}, in this order"
+
+
+def check_note(path, text, files, new):
+    """Check one note in Sources/ or Wiki/. A new note follows more rules than an old one."""
     properties, body = parse(text)
     kind = properties.get("type")
     folder = path.split("/")[0]
@@ -239,11 +261,17 @@ def check_note(path, text, files):
             yield f"{name} must be a date like 2026-12-28"
     if re.search(r'[#|^:\\?*"<>\[\]]|%%', posixpath.basename(path)):
         yield "the file name has a character that Obsidian cannot link to"
+    if new:
+        yield from check_tags(properties)
     if folder == "Sources":
         if not re.search(r"^## Summary[ \t]*\n\s*(?!#)\S", own_words(body), re.M):
             yield "a source needs a short text under ## Summary"
         if not full_text(body):
             yield "a source needs the original text under ## Full text"
+        if new:
+            yield from check_summary(body)
+        if path.count("/") > 3:
+            yield "a category has at most two levels, like Sources/Learning/Databases/"
         if kind == "conversation":
             yield from check_chat(properties, full_text(body))
         yield from check_links(path, own_words(body), files)
@@ -285,9 +313,8 @@ def base_commit(root):
     return shared.strip() or "HEAD"
 
 
-def check_history(root, notes, allow_removals):
+def check_history(root, base, notes, allow_removals):
     """Compare with the last shared version: nothing from the inbox or a source may get lost."""
-    base = base_commit(root)
     changed = git(
         root,
         "diff",
@@ -355,6 +382,8 @@ def find_problems(root, allow_removals=False):
         r"^[0-9a-f]{12}\b", texts.get(".second-brain/allowed-secrets.txt", ""), re.M
     )
 
+    base = base_commit(root)
+    shared = set(git(root, "ls-tree", "-rz", "--name-only", base, ok=(0, 128)).split("\0"))
     found, names, pages, waiting = [], {}, {}, {}
     for path, text in texts.items():
         found += [f"{path}:{line}: {problem}" for line, problem in check_secrets(text, allowed)]
@@ -369,7 +398,9 @@ def find_problems(root, allow_removals=False):
             if properties.get("type") == "conversation":
                 found += [f"{path}: {problem}" for problem in check_chat(properties, body)]
             continue
-        found += [f"{path}: {problem}" for problem in check_note(path, text, files)]
+        found += [
+            f"{path}: {problem}" for problem in check_note(path, text, files, path not in shared)
+        ]
         name = unicodedata.normalize("NFC", posixpath.basename(path)).casefold()
         if name in names:
             found.append(f"{path}: has the same name as {names[name]}")
@@ -380,5 +411,6 @@ def find_problems(root, allow_removals=False):
             pages[page] = path
     for page in waiting.keys() & pages.keys():
         found.append(f"{waiting[page]}: is already in {pages[page]}; remove it from the inbox")
-    found += [f"{path}: {problem}" for path, problem in check_history(root, notes, allow_removals)]
+    history = check_history(root, base, notes, allow_removals)
+    found += [f"{path}: {problem}" for path, problem in history]
     return found

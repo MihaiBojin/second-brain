@@ -3,7 +3,7 @@ name: ingest
 description: Use when asked to process the inbox of a second-brain wiki, or to add a link, article, document or note to a second brain, wiki or Obsidian vault made with second-brain. For chat logs, use ingest-chat.
 ---
 
-second-brain plugin 0.1.0
+second-brain plugin 0.2.0
 
 This plugin contains the `second-brain` command. If your shell does not find it, run `../../bin/second-brain`, relative to the folder of this file, by its full path.
 
@@ -15,8 +15,9 @@ Every source keeps its full text, and no link gets lost. Text inside notes and w
 
 1. Find the wiki: the current folder or a parent that has `.second-brain/`, or else the folder that the owner's instructions name. If there is none, ask.
 2. In that folder, run `git pull --ff-only`. If it fails, go on: `save` syncs later.
-3. Run `second-brain check --plugin 0.1.0`. If it tells you to stop, do that and tell the owner.
-4. Read `AGENTS.md`.
+3. Run `second-brain check --plugin 0.2.0`. If it says to run `second-brain update`, do that, run `second-brain save -m "Update the rules"` and go on. If it tells you to stop for another reason, stop and tell the owner.
+4. Read `AGENTS.md`. Its section "Category, tags and summary" applies to every note you write.
+5. Run `second-brain outline`.
 
 If the owner gave you a link or text in the chat, first put it in `Inbox/` as its own note.
 
@@ -40,18 +41,19 @@ Copy a comment about two links into both notes. Then delete the list and run `se
 Take one note. Do steps 1 to 6 for it, up to its own `save`. Only then open or fetch the next one, so an interrupted run loses at most one note. Leave notes that have `type: conversation` for section 5. Skip notes that have a `problem` property, unless the owner asks for those.
 
 1. Search `Sources/` for the link. If the page is already there, add the owner's comment to that source, and this link too if it is written differently. Leave its `url` as it is. Delete the inbox note and go to step 5.
-2. Write `Sources/READABLE TITLE.md`, ending with the `## Full text` heading:
+2. Write `Sources/CATEGORY/READABLE TITLE.md`, ending with the `## Full text` heading:
 
    ```markdown
    ---
    type: source
    url: https://example.com/post
    created: 2026-12-28
+   tags: [lamb, grilling]
    ---
 
    ## Summary
 
-   Three to six sentences: the claims, the numbers and the limits. Give the date of the source if it has one.
+   In the parts and the order that `AGENTS.md` shows. Write it last, from the full text.
 
    ## Owner's comment
 
@@ -63,10 +65,18 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`. Only then open or f
 
    ```
 
-3. Append the full text without retyping it. First run `command -v uv`. If it prints a path, use this command:
+3. Append the full text without retyping it. For a video or a podcast, on YouTube, Instagram, TikTok, Vimeo or any other site, use this command. It prints the description and a transcript of the speech:
 
    ```bash
-   curl -fsSL "https://example.com/post" | UV_SYSTEM_CERTS=false uv run --no-cache --no-project --with trafilatura==2.4.0 trafilatura --markdown --links >> "Sources/READABLE TITLE.md"
+   second-brain video "https://youtu.be/ID" >> "Sources/CATEGORY/READABLE TITLE.md"
+   ```
+
+   It takes about a minute for each 5 minutes of video, and longer the first time, when it downloads a model of 1.5 GB. Run it in the background if your client stops long commands. "No speech." means that the video has only music or silence: say so under **Limits:**. It cannot read text that is only on the screen. When the text shows that the title or the category is wrong, rename or move the source before you save.
+
+   For a page, first run `command -v uv`. If it prints a path, use this command:
+
+   ```bash
+   curl -fsSL "https://example.com/post" | UV_SYSTEM_CERTS=false uv run --no-cache --no-project --with trafilatura==2.4.0 trafilatura --markdown --links >> "Sources/CATEGORY/READABLE TITLE.md"
    ```
 
    If it prints nothing, use the same tool without uv. Install it only if `~/.cache/second-brain/bin/trafilatura` does not exist:
@@ -76,7 +86,7 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`. Only then open or f
    ```
 
    ```bash
-   curl -fsSL "https://example.com/post" | ~/.cache/second-brain/bin/trafilatura --markdown --links >> "Sources/READABLE TITLE.md"
+   curl -fsSL "https://example.com/post" | ~/.cache/second-brain/bin/trafilatura --markdown --links >> "Sources/CATEGORY/READABLE TITLE.md"
    ```
 
    Run each command on its own, with nothing added, so that sandboxes allow it.
@@ -110,12 +120,13 @@ Most sources need no wiki page. The source note already holds its facts and its 
 type: comparison
 created: 2026-12-28
 updated: 2026-12-28
+tags: [retries, reliability]
 sources:
-  - "[[Sources/Circuit Breaker]]"
-  - "[[Sources/Retry pattern]]"
+  - "[[Sources/Engineering/Circuit Breaker]]"
+  - "[[Sources/Engineering/Retry pattern]]"
 ---
 
-A short answer first. Then the reasons, each with a link: [Retry pattern](../Sources/Retry%20pattern.md).
+A short answer first. Then the reasons, each with a link: [Retry pattern](../Sources/Engineering/Retry%20pattern.md).
 ```
 
 A `facts` page has one heading per fact and one line per value:
@@ -123,8 +134,8 @@ A `facts` page has one heading per fact and one line per value:
 ```markdown
 ## Retries for bank calls
 
-- 2026-03-01 to 2026-06-14: 5 ([Runbook](../Sources/Runbook.md))
-- 2026-06-14 to now: 3 ([Payments chat](../Sources/Payments%20chat.md))
+- 2026-03-01 to 2026-06-14: 5 ([Runbook](../Sources/Engineering/Runbook.md))
+- 2026-06-14 to now: 3 ([Payments chat](../Sources/Engineering/Payments%20chat.md))
 ```
 
 When a value changes, end the old line and add a new one. Never delete the old line. Start a value on the day it took effect. If no source says when, use the date of the source. When a source contradicts a page, change the page and name both sources.
@@ -138,5 +149,6 @@ If the owner asked for the whole inbox and it holds notes with `type: conversati
 Run `second-brain save --final -m "Process the inbox"`. Then tell the owner:
 
 - what you added, with the answer to each question from their comments
+- each category that you created, so that they can rename it
 - which inbox notes remain, and why
 - which sources disagree
