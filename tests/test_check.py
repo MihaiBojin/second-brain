@@ -183,6 +183,24 @@ def test_a_source_text_cannot_change_but_its_summary_can(wiki):
     assert "full text changed" in problems(wiki)
 
 
+def test_the_owner_can_allow_a_new_text_for_one_source_only(wiki):
+    wiki.source("A", text="Cut")
+    wiki.source("B", "https://example.com/b")
+    assert wiki.run("save", "--final") == 0, wiki.output
+    wiki.source("A", text="Cut no more.")
+    wiki.source("B", "https://example.com/b", text="Also new.")
+    found = problems(wiki, "--correct-text", "Sources/A.md")
+    assert "Sources/B.md: the full text changed" in found and "Sources/A.md" not in found
+    wiki.git("checkout", "-q", "Sources/B.md")
+    wiki.later()
+    assert wiki.run("save", "--correct-text", "Sources/A.md") == 0, wiki.output
+    assert wiki.run("check") == 0, wiki.output
+
+
+def test_a_corrected_source_must_exist(wiki):
+    assert "needs the path of a source" in problems(wiki, "--correct-text", "Sources/Gone.md")
+
+
 def test_a_source_can_be_renamed_but_not_lost(wiki):
     wiki.source("A")
     assert wiki.run("save") == 0

@@ -148,8 +148,8 @@ def update(root):
     return 0
 
 
-def check(root, allow_removals):
-    problems = find_problems(root, allow_removals)
+def check(root, **allowed):
+    problems = find_problems(root, **allowed)
     for problem in problems:
         print(problem)
     if problems:
@@ -157,7 +157,7 @@ def check(root, allow_removals):
     return not problems
 
 
-def save(root, message, final, allow_removals):
+def save(root, message, final, **allowed):
     private = pathlib.Path(git(root, "rev-parse", "--absolute-git-dir").strip())
     with open(private / "second-brain.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -167,7 +167,7 @@ def save(root, message, final, allow_removals):
         if not branch:
             raise Stop("This clone is not on a branch. Run: git switch main")
         need_identity(root)
-        if not check(root, allow_removals):
+        if not check(root, **allowed):
             return 1
         marker, held = private / "second-brain-saved", private / "second-brain-held"
         if git(root, "status", "--porcelain"):
@@ -187,7 +187,7 @@ def save(root, message, final, allow_removals):
             before = log.read_bytes() if log.exists() else None
             git(root, "add", "-A")
             write_entries(root, private, message, earlier)
-            if not check(root, allow_removals):
+            if not check(root, **allowed):
                 log.unlink() if before is None else log.write_bytes(before)
                 return 1
             git(root, "add", "-A")
@@ -200,10 +200,10 @@ def save(root, message, final, allow_removals):
             marker.touch()
             print("Saved on this computer only: the wiki has no remote named origin.")
             return 0
-        return publish(root, branch, marker, allow_removals)
+        return publish(root, branch, marker, **allowed)
 
 
-def publish(root, branch, marker, allow_removals):
+def publish(root, branch, marker, **allowed):
     shared = f"refs/remotes/origin/{branch}"
     for attempt in range(5):
         try:
@@ -211,7 +211,7 @@ def publish(root, branch, marker, allow_removals):
             if git(root, "for-each-ref", shared):
                 before = git(root, "rev-parse", "HEAD")
                 rebase(root, branch, shared)
-                if git(root, "rev-parse", "HEAD") != before and not check(root, allow_removals):
+                if git(root, "rev-parse", "HEAD") != before and not check(root, **allowed):
                     print("Another save changed the wiki. Your work is committed but not pushed.")
                     print("Fix these, then save again.")
                     return 1
@@ -326,6 +326,14 @@ def main(argv=None):
             action="store_true",
             help="accept removed sources and inbox notes; only when the owner asked for it",
         )
+        command.add_argument(
+            "--correct-text",
+            dest="corrected",
+            metavar="SOURCE",
+            action="append",
+            default=[],
+            help="accept a new full text in this one source; only when the owner asked for it",
+        )
     options = parser.parse_args(argv)
     try:
         if options.command == "init":
@@ -345,11 +353,15 @@ def main(argv=None):
         if options.command == "outline":
             print(outline(root))
             return 0
+        allowed = {
+            "allow_removals": options.allow_removals,
+            "corrected": options.corrected,
+        }
         if options.command == "check":
             if problem := outdated(root, options.plugin):
                 raise Stop(f"Stop here. {problem}")
-            return 0 if check(root, options.allow_removals) else 1
-        return save(root, options.message, options.final, options.allow_removals)
+            return 0 if check(root, **allowed) else 1
+        return save(root, options.message, options.final, **allowed)
     except Stop as reason:
         print(reason, file=sys.stderr)
     except subprocess.CalledProcessError as error:
