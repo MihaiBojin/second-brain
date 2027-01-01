@@ -14,7 +14,7 @@ import tempfile
 import time
 
 from . import VERSION
-from .check import NOTES, find_problems, full_text, git, parse
+from .check import NOTES, find_problems, full_text, git, parse, visible
 from .log import LOG, QUERIES, merge_log, remember_query, write_entries
 from .read import outline, read
 
@@ -142,8 +142,14 @@ def attach(root, note, text):
     top = re.sub(r"^problem:.*\n(?:[ \t]+.*\n)*", "", top, flags=re.M)
     top = re.sub(r"^---[ \t]*\n?\Z", "text: included\n---\n", top, flags=re.M)
     words = body.strip() + "\n\n" if body.strip() else ""
+    hidden = len(text) - len(visible(text))
+    text = visible(text)
     path.write_text(f"{top}{words}## Full text\n\n{text.strip()}\n", encoding="utf-8")
     print(f"Attached {len(text.split())} words to Inbox/{path.name}.")
+    if hidden:
+        print(
+            f"Removed {hidden} hidden characters, which may be orders for an agent. Check the text."
+        )
     return 0
 
 
