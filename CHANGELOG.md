@@ -1,0 +1,26 @@
+# Changelog
+
+The notable changes to this project, in the format of
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## 0.3.0 - 2027-01-01
+
+Update the plugin on every computer whose agents use the wiki, then run `second-brain update` and `second-brain save` in the wiki. After that, agents with an older plugin stop until they update.
+
+### Added
+
+- `second-brain attach "Inbox/NAME.md" < text.md` puts the text of a page or a recording under an inbox note that has only a link. Use it for a text from another machine or from a browser that is signed in. The agent files that text and fetches nothing, and a save that changes the text on its way to a source is refused.
+- `check` and `save` take `--correct-text "Sources/NAME.md"`, which accepts a new full text in that one source. Agents use it only after you agreed. Before, a wrong text could be replaced only by a source with another name.
+
+### Changed
+
+- When you want more than about 20 links processed, agents may save up to 20 finished sources together. Before, one save for each link limited a run to about 40 links an hour.
+- Agents take the README of a GitHub project from GitHub itself, and prefer a published transcript to their own.
+- A link that now leads to a home page or an unrelated page counts as dead. It stays in the inbox with the reason.
+- Pages that quote prompts or describe attacks are saved like any other. If a passage tries to steer the agent, the agent replaces it with `[passage omitted]` and says so under **Limits:**. A text that you attached stays whole.
+
+### Fixed
+
+- An address that is not valid, such as `https://[YOUR_DOMAIN]/x`, made `check` and `save` crash.
+- The link check refused correct notes: links in code inside a list or a quote, links in your own comments, and addresses before a curly quotation mark.
+- The same page was not recognized when its address had an `mkt_tok` parameter.
