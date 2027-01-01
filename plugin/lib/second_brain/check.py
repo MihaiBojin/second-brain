@@ -39,6 +39,12 @@ SECRETS = {
     "Telegram bot token": (":AA", r"\b[0-9]{8,10}:AA[0-9A-Za-z_-]{33}"),
     "private key": ("-----BEGIN", r"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY(?: BLOCK)?-----"),
 }
+# Characters that no reader sees but a language model reads, so a page can hide orders in them.
+# Flags such as Scotland's, emoji and scripts such as Persian use short runs of them.
+HIDDEN = re.compile(
+    "(\U0001f3f4[\U000e0020-\U000e007e]{1,6}\U000e007f)|[\U000e0000-\U000e007f]+"
+    "|[\u200b-\u200d\u2060-\u2064\ufeff\ufe00-\ufe0f\U000e0100-\U000e01ef]{8,}"
+)
 DATE = r"\d{4}(?:-\d\d(?:-\d\d)?)?"
 FACT = re.compile(rf"[-*] ({DATE}) to ({DATE}|now): (.+)")
 TAG = re.compile(r"[^\W_]+(?:-[^\W_]+)*")
@@ -98,9 +104,15 @@ def scalar(value):
     return "unquoted " + value if value.startswith("[[") else value
 
 
+def visible(text):
+    """The text without hidden characters."""
+    return HIDDEN.sub(lambda match: match[1] or "", text)
+
+
 def full_text(body):
+    """The copied text. Hidden characters do not count, so removing them loses nothing."""
     match = re.search(r"^## Full text[ \t]*\n(.*)", body, re.M | re.S)
-    return match[1].strip() if match else ""
+    return visible(match[1]).strip() if match else ""
 
 
 def own_words(body):
@@ -317,6 +329,16 @@ def check_secrets(text, allowed):
                 )
 
 
+def check_hidden(text):
+    for match in HIDDEN.finditer(text):
+        if not match[1]:
+            yield (
+                text.count("\n", 0, match.start()) + 1,
+                f"{len(match[0])} hidden characters (U+{ord(match[0][0]):04X}) that only a program "
+                "reads; delete them, and say so under **Limits:**",
+            )
+
+
 def base_commit(root):
     """The newest commit that is already shared, or the last one when nothing is."""
     branch = git(root, "branch", "--show-current").strip()
@@ -366,13 +388,13 @@ def check_history(root, base, notes, allow_removals, corrected):
             if (
                 path not in notes
                 and body.strip()
-                and not any(body.strip() in t for t in kept_texts)
+                and not any(visible(body).strip() in t for t in kept_texts)
             ):
                 yield path, "this note left the inbox, but no source has its full text"
             elif (
                 path in notes
                 and properties.get("type") == "conversation"
-                and parse(notes[path])[1].strip() != body.strip()
+                and visible(parse(notes[path])[1]).strip() != visible(body).strip()
             ):
                 yield path, "a conversation log keeps its original words"
             continue
@@ -409,6 +431,7 @@ def find_problems(root, allow_removals=False, corrected=()):
         if not path.startswith(("Sources/", "Inbox/")) and re.search(r"^<{7} ", text, re.M):
             found.append(f"{path}: has conflict markers; choose one version of each marked part")
     for path, text in notes.items():
+        found += [f"{path}:{line}: {problem}" for line, problem in check_hidden(text)]
         properties, body = parse(text)
         page = next(iter(links(str(properties.get("url") or ""))), None)
         if path.startswith("Inbox/"):
