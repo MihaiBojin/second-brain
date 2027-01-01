@@ -3,6 +3,21 @@
 The notable changes to this project, in the format of
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.5.0 - 2027-01-01
+
+Update the plugin on every computer whose agents use the wiki, then run `second-brain update` and `second-brain save` in the wiki. After that, agents with an older plugin stop until they update.
+
+### Added
+
+- `second-brain pictures NOTE LINK_OR_FILE...` adds slides, pictures of text and PDFs to a source: a smaller copy of each picture in `attachments/`, and its text in the note. It takes links to pictures and PDFs, LinkedIn posts, and files. It uses the text that a PDF contains, and recognizes text on your computer otherwise. It needs `uv`.
+- A link to a thing, such as a tool, a book or a directory, becomes a named line in the list that mentions it, or a short note with `type: link`. `check` accepts such a note without a full text.
+- `save` prints the GitHub link of each new note, up to five. The `inbox` and `ingest` skills pass these links on, so you can open and edit a note on a phone.
+
+### Changed
+
+- If a paper is gone, the `ingest` skill tells the agent to look for another copy from its authors, their employer or the publisher, and to name that copy in the note.
+- The `ingest` skill leaves out a comment that only repeats the link.
+
 ## 0.4.0 - 2027-01-01
 
 Update the plugin on every computer whose agents use the wiki, then run `second-brain update` and `second-brain save` in the wiki. After that, agents with an older plugin stop until they update.

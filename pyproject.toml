@@ -1,6 +1,6 @@
 [project]
 name = "second-brain"
-version = "0.4.0"
+version = "0.5.0"
 description = "Create, check and save a wiki of Markdown notes that people and AI agents keep together."
 readme = "README.md"
 license = "Apache-2.0"
