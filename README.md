@@ -65,6 +65,14 @@ Put anything in `Inbox/`: one link, a file with twenty links and your comments, 
 - "Add this video: https://youtu.be/ID."
 - "What does my second brain say about retries?"
 
+To only save links for later, without waiting, use the `inbox` skill with your links and comments: `/second-brain:inbox` in Claude Code and Hermes, `$second-brain:inbox` in Codex. Hermes does not offer plugin skills in Telegram and other chats. For `/inbox` there, save this as `~/.hermes/skill-bundles/inbox.yaml`:
+
+```yaml
+name: inbox
+description: Save links or a thought in the second brain's inbox
+skills: ["second-brain:inbox"]
+```
+
 The agent keeps the full text of each source in `Sources/`, with a summary that always has the same parts: what it is, the key points, what to learn from it, and its limits. Each note is in a folder for its category, such as `Sources/Recipes/`, and has a few tags that connect it to notes in other folders. An agent creates a new category when none fits, and tells you.
 
 For a video, the full text is its description and a transcript of the speech. Your own computer makes the transcript with [Whisper](https://github.com/SYSTRAN/faster-whisper), so the audio goes nowhere else.
