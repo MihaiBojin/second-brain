@@ -324,7 +324,7 @@ def base_commit(root):
     return shared.strip() or "HEAD"
 
 
-def check_history(root, base, notes, allow_removals):
+def check_history(root, base, notes, allow_removals, corrected):
     """Compare with the last shared version: nothing from the inbox or a source may get lost."""
     changed = git(
         root,
@@ -347,7 +347,7 @@ def check_history(root, base, notes, allow_removals):
             continue
         properties, body = parse(git(root, "show", f"{base}:{path}"))
         if path.startswith("Sources/"):
-            if full_text(body) in kept_texts:
+            if full_text(body) in kept_texts or (path in corrected and path in notes):
                 continue
             if path in notes:
                 yield path, "the full text changed; a source keeps its original words"
@@ -376,8 +376,11 @@ def check_history(root, base, notes, allow_removals):
                 yield path, f"{link} left the inbox, but it is not a source yet"
 
 
-def find_problems(root, allow_removals=False):
-    """Every problem in the wiki, as "path: what is wrong"."""
+def find_problems(root, allow_removals=False, corrected=()):
+    """Every problem in the wiki, as "path: what is wrong".
+
+    `corrected` names the sources whose full text the owner agreed to replace.
+    """
     listed = git(root, "ls-files", "-z", "-co", "--exclude-standard").split("\0")
     texts, files = {}, set()
     for path in sorted(filter(None, listed)):
@@ -422,6 +425,9 @@ def find_problems(root, allow_removals=False):
             pages[page] = path
     for page in waiting.keys() & pages.keys():
         found.append(f"{waiting[page]}: is already in {pages[page]}; remove it from the inbox")
-    history = check_history(root, base, notes, allow_removals)
+    for path in corrected:
+        if not path.startswith("Sources/") or path not in notes:
+            found.append(f"{path}: --correct-text needs the path of a source, like Sources/A/B.md")
+    history = check_history(root, base, notes, allow_removals, corrected)
     found += [f"{path}: {problem}" for path, problem in history]
     return found
