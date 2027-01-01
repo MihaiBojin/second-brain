@@ -1,0 +1,25 @@
+# How this repository releases, read by every releasetools tool.
+#
+# Conventions: https://github.com/releasetools/conventions
+# Tools:       https://github.com/releasetools
+
+projects:
+  - path: ./
+    manifest: pyproject.toml
+    changelog: CHANGELOG.md
+    # `uv version` changes pyproject.toml and uv.lock. The plugin repeats the
+    # version in its manifests, code and skills, and a test compares them all.
+    bump: old=$(uv version --short) && uv version {version} && git grep -lF "$old" -- plugin | xargs perl -pi -e "s/\Q$old\E/{version}/g"
+
+release:
+  branch: main
+  merge: squash
+  checks: tests.yml
+  # No workflow publishes. Whoever releases pushes the signed tag, then
+  # creates the GitHub release from the changelog entry.
+  trigger: tag
+
+conventions:
+  # A release writes the changelog entry from its pull requests, so that
+  # parallel branches never conflict in CHANGELOG.md.
+  except: [changelog-per-change]
