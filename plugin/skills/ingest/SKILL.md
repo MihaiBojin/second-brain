@@ -74,13 +74,13 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`, unless "Many links 
 
    It takes about a minute for each 5 minutes of video, and longer the first time, when it downloads a model of 1.5 GB. Run it in the background if your client stops long commands. "No speech." means that the video has only music or silence: say so under **Limits:**. It cannot read text that is only on the screen: use `pictures` for the slides. If the makers published a transcript of the talk or episode, use that page instead: it is more exact. When the text shows that the title or the category is wrong, rename or move the source before you save.
 
-   For slides, pictures of text or a scanned PDF, use this command. It adds each picture to the source, with the text in it, and takes links to pictures, PDFs and LinkedIn posts, or files:
+   For slides, pictures of text or a PDF, use this command. It adds each picture to the source, with the text in it, and takes links to pictures, PDFs and LinkedIn posts, or files:
 
    ```bash
    second-brain pictures "Sources/CATEGORY/READABLE TITLE.md" "https://example.com/slide-1.jpg" "https://example.com/slide-2.jpg"
    ```
 
-   It takes about 5 seconds for each picture. Recognized text has mistakes: look at the pictures with a chart, a table or few words, describe in the summary what the text does not say, and write under **Limits:** that a program read the text. When a site shows slides only in a browser, such as SlideShare, take the addresses of the pictures from the page in a browser.
+   It takes about 5 seconds for each picture. A PDF gives its own text. Text recognized in a picture or a scan has mistakes: look at the pictures with a chart, a table or few words, describe in the summary what the text does not say, and write under **Limits:** if a program recognized the text. When a site shows slides only in a browser, such as SlideShare, take the addresses of the pictures from the page in a browser.
 
    For a page, first run `command -v uv`. If it prints a path, use this command:
 
@@ -150,7 +150,7 @@ Some links lead to something to use, buy or look at: a tool, an app, a book, a s
 
 ### Another copy
 
-Papers and reports often have several addresses. Search the web for the exact title, and look at the authors' own pages, their university or company, the conference and arXiv. Use only copies that their owners publish, never a pirate site, and do not get around a login or a human check. Compare the title and the authors. Keep the owner's link in `url`, and write under **Limits:** where the text came from and whether it is another version.
+Papers and reports often have several addresses. Search the web for the exact title, and look at the authors' own pages, their university or company, the conference and arXiv. Use only copies from the authors, their employer, the publisher or conference, or an archive that they chose, never a pirate site, and do not get around a login or a human check. Compare the title and the authors. Keep the owner's link in `url`, and write under **Limits:** where the text came from and whether it is another version.
 
 ### Is the text complete?
 

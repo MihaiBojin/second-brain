@@ -59,8 +59,14 @@ def linkedin(link):
     return [get(page) for page in pages["pages"]]
 
 
+def text_layer(page):
+    """The text that a PDF page contains, or "" for a scan or a page with only a few words."""
+    text = page.get_textpage().get_text_range().replace("\r\n", "\n").strip()
+    return text if len(text.split()) >= 20 else ""
+
+
 def pictures(item):
-    """Every picture of one file or link, in order."""
+    """Every picture of one file or link, in order, with its text if the file contains it."""
     from PIL import Image
 
     if re.match(r"https://([a-z]+\.)?linkedin\.com/", item):
@@ -72,9 +78,10 @@ def pictures(item):
             import pypdfium2
 
             for page in pypdfium2.PdfDocument(data):
-                yield page.render(scale=WIDEST / max(page.get_size())).to_pil().convert("RGB")
+                picture = page.render(scale=WIDEST / max(page.get_size())).to_pil()
+                yield picture.convert("RGB"), text_layer(page)
         else:
-            yield Image.open(io.BytesIO(data)).convert("RGBA").convert("RGB")
+            yield Image.open(io.BytesIO(data)).convert("RGBA").convert("RGB"), ""
 
 
 def blocks(lines):
@@ -119,9 +126,9 @@ def main():
     number = 0
     for item in items:
         try:
-            for picture in pictures(item):
+            for picture, words in pictures(item):
                 number += 1
-                words = text_of(engine, picture) or "No text."
+                words = words or text_of(engine, picture) or "No text."
                 file = f"{name} {number:02}.webp"
                 picture.thumbnail((WIDEST, WIDEST * 4))
                 picture.save(pathlib.Path(folder) / file, quality=60)

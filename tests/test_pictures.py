@@ -3,7 +3,7 @@ import pathlib
 import subprocess
 
 from second_brain import cli
-from second_brain.pictures import blocks, post_pictures, slide_list
+from second_brain.pictures import blocks, post_pictures, slide_list, text_layer
 
 MEDIA = "https://media.licdn.com/dms"
 
@@ -44,6 +44,16 @@ def test_a_post_gives_the_largest_copy_of_each_of_its_own_pictures():
     page = f'{post}<img src="{picture("B", 160)}"></article><img src="{picture("C", 800)}">'
     wanted = [html.unescape(picture(*each)) for each in (("A", 800), ("B", 160))]
     assert post_pictures(page) == wanted
+
+
+def test_a_pdf_page_gives_its_own_text_unless_it_is_a_scan():
+    class Page:
+        def __init__(self, text):
+            self.get_textpage = lambda: self
+            self.get_text_range = lambda: text
+
+    assert text_layer(Page("word\r\n" * 20)) == "\n".join(["word"] * 20)
+    assert text_layer(Page("page 3 of 9")) == ""
 
 
 def fake(monkeypatch, code=0):
