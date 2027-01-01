@@ -14,7 +14,7 @@ import tempfile
 import time
 
 from . import VERSION
-from .check import NOTES, find_problems, git, parse
+from .check import NOTES, find_problems, full_text, git, parse
 from .log import LOG, QUERIES, merge_log, remember_query, write_entries
 from .read import outline, read
 
@@ -120,6 +120,31 @@ def video(link):
         return subprocess.run(
             [*command, "python", "-P", script, link], cwd=folder, env=env
         ).returncode
+
+
+def attach(root, note, text):
+    """Put the exact text of a page or a recording under an inbox note, for an agent to file."""
+    path = (pathlib.Path.cwd() / note).resolve()
+    if not path.is_file():
+        path = (root / note).resolve()
+    if path.parent != root / "Inbox" or path.suffix != ".md" or not path.is_file():
+        raise Stop(f"{note} is not a note in {root / 'Inbox'}.")
+    old = path.read_text(encoding="utf-8")
+    properties, body = parse(old)
+    if not properties.get("url"):
+        raise Stop(f"{note} has no url in its properties, so nobody could tell what the text is.")
+    if full_text(body) or "text" in properties:
+        raise Stop(f"{note} already has a text. Nothing was changed.")
+    if not text.strip():
+        raise Stop("There is no text on standard input. Nothing was changed.")
+    top = old[: len(old) - len(body)]
+    # The text solves the problem that kept the note here.
+    top = re.sub(r"^problem:.*\n(?:[ \t]+.*\n)*", "", top, flags=re.M)
+    top = re.sub(r"^---[ \t]*\n?\Z", "text: included\n---\n", top, flags=re.M)
+    words = body.strip() + "\n\n" if body.strip() else ""
+    path.write_text(f"{top}{words}## Full text\n\n{text.strip()}\n", encoding="utf-8")
+    print(f"Attached {len(text.split())} words to Inbox/{path.name}.")
+    return 0
 
 
 def update(root):
@@ -312,6 +337,10 @@ def main(argv=None):
     commands.add_parser("outline", help="list the categories and tags in use")
     watching = commands.add_parser("video", help="print a video's description and transcript")
     watching.add_argument("link", metavar="LINK")
+    attaching = commands.add_parser(
+        "attach", help="put the text on standard input under an inbox note that has only a link"
+    )
+    attaching.add_argument("note", metavar="NOTE")
     checking = commands.add_parser("check", help="list problems that a program can prove")
     for command in (reading, checking):
         command.add_argument(
@@ -341,6 +370,9 @@ def main(argv=None):
         if options.command == "video":
             return video(options.link)
         root = find_wiki(pathlib.Path(options.folder).expanduser().resolve())
+        if options.command == "attach":
+            data = sys.stdin.buffer.read().decode("utf-8", "replace")
+            return attach(root, options.note, data)
         if options.command == "update":
             return update(root)
         if options.command == "read":

@@ -356,6 +356,11 @@ def check_history(root, base, notes, allow_removals, corrected):
             continue
         if allow_removals:
             continue
+        attached = full_text(body) if properties.get("text") == "included" else ""
+        kept = kept_texts + ([full_text(parse(notes[path])[1])] if path in notes else [])
+        if attached and attached not in kept:
+            yield path, "its attached text changed or is gone; a source keeps every word of it"
+            continue
         before = links(properties.get("url") or "") | links(body)
         if properties.get("type") == "conversation" or not before:
             if (
