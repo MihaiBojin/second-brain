@@ -57,7 +57,7 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`, unless "Many links 
 
    ## Owner's comment
 
-   The owner's words, unchanged. Leave this section out if there is no comment.
+   The owner's words, unchanged. Leave this section out if there is no comment, or if it only repeats the link.
 
    **Answer:** Your answer, if the comment asks something. Only this paragraph is yours.
 
@@ -72,7 +72,15 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`, unless "Many links 
    second-brain video "https://youtu.be/ID" >> "Sources/CATEGORY/READABLE TITLE.md"
    ```
 
-   It takes about a minute for each 5 minutes of video, and longer the first time, when it downloads a model of 1.5 GB. Run it in the background if your client stops long commands. "No speech." means that the video has only music or silence: say so under **Limits:**. It cannot read text that is only on the screen. If the makers published a transcript of the talk or episode, use that page instead: it is more exact. When the text shows that the title or the category is wrong, rename or move the source before you save.
+   It takes about a minute for each 5 minutes of video, and longer the first time, when it downloads a model of 1.5 GB. Run it in the background if your client stops long commands. "No speech." means that the video has only music or silence: say so under **Limits:**. It cannot read text that is only on the screen: use `pictures` for the slides. If the makers published a transcript of the talk or episode, use that page instead: it is more exact. When the text shows that the title or the category is wrong, rename or move the source before you save.
+
+   For slides, pictures of text or a PDF, use this command. It adds each picture to the source, with the text in it, and takes links to pictures, PDFs and LinkedIn posts, or files:
+
+   ```bash
+   second-brain pictures "Sources/CATEGORY/READABLE TITLE.md" "https://example.com/slide-1.jpg" "https://example.com/slide-2.jpg"
+   ```
+
+   It takes about 5 seconds for each picture. A PDF gives its own text. Text recognized in a picture or a scan has mistakes: look at the pictures with a chart, a table or few words, describe in the summary what the text does not say, and write under **Limits:** if a program recognized the text. When a site shows slides only in a browser, such as SlideShare, take the addresses of the pictures from the page in a browser.
 
    For a page, first run `command -v uv`. If it prints a path, use this command:
 
@@ -112,7 +120,37 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`, unless "Many links 
 5. Decide about a wiki page with the rules below.
 6. Run `second-brain save -m "Add READABLE TITLE"`. Fix what it reports. If it holds the changes for the next save, go on.
 
+If the link leads to a thing and not to a text, use "A link to a thing" below. If a paper, report or book chapter is gone or refused, look for another copy of it first, as "Another copy" says.
+
 If you can't get the full text, delete the unfinished source. Keep the inbox note and add `problem: "2026-12-28: page not found"` to its properties. Never write a source from a summary, from memory or from what others say about it.
+
+### A link to a thing
+
+Some links lead to something to use, buy or look at: a tool, an app, a book, a shop, a directory, a channel, or a talk whose page has only its summary. There is no text to save, and that is not a problem to record. If the page explains the thing in several paragraphs, save it as a source instead. A video on YouTube or a similar site is a source too.
+
+1. Get its name from the page's title, and what it is from the description that the page gives. If the page refuses you, use the name in the owner's words or in the address, and do not guess the rest.
+2. If a note in `Sources/` lists the link, such as the owner's list of API tools, put a line in the summary of that note, in place of any line that says it could not be read: `- [Hoppscotch](https://hoppscotch.io/): sends and tests API requests in the browser, like Postman`.
+3. Otherwise write `Sources/CATEGORY/NAME.md`. Tools go in a folder for what they do, such as `Sources/Tools/API/`:
+
+   ```markdown
+   ---
+   type: link
+   url: https://hoppscotch.io/
+   created: 2026-12-28
+   tags: [api, http, testing]
+   ---
+
+   Sends and tests API requests in the browser, like Postman. Open source.
+
+   ## Owner's comment
+
+   The owner's words, unchanged. Leave this section out if there is no comment, or if it only repeats the link.
+   ```
+4. Delete the inbox note and save.
+
+### Another copy
+
+Papers and reports often have several addresses. Search the web for the exact title, and look at the authors' own pages, their university or company, the conference and arXiv. Use only copies from the authors, their employer, the publisher or conference, or an archive that they chose, never a pirate site, and do not get around a login or a human check. Compare the title and the authors. Keep the owner's link in `url`, and write under **Limits:** where the text came from and whether it is another version.
 
 ### Is the text complete?
 
@@ -178,7 +216,7 @@ If the owner asked for the whole inbox and it holds notes with `type: conversati
 
 Run `second-brain save --final -m "Process the inbox"`. Then tell the owner:
 
-- what you added, with the answer to each question from their comments
+- what you added, with the GitHub links that `save` printed and the answer to each question from their comments
 - each category that you created, so that they can rename it
 - which inbox notes remain, and why
 - which sources disagree

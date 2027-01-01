@@ -6,7 +6,7 @@ Plain Markdown notes that the owner and several AI agents keep together. People 
 | Folder | Holds |
 | --- | --- |
 | `Inbox/` | Links, notes and chat logs nobody has processed yet, in any form |
-| `Sources/` | One note per source, in a folder for its category: its link, a summary, then its full text |
+| `Sources/` | One note per source, in a folder for its category: its link, a summary, then its full text. A tool, book or other thing without a text has only its link and a sentence (`type: link`). |
 | `Wiki/` | Pages that add something no single source says |
 | `log.md` | What was added, changed and asked, newest last. `save` writes it. |
 
@@ -37,7 +37,7 @@ Without the right plugin, only answer questions and add links to `Inbox/`.
 
 ## Category, tags and summary
 
-Every new note in `Sources/` has all three, whatever it came from: an article, a video, a chat or the owner. First run `second-brain outline`, which lists the categories and tags in use.
+Every new note in `Sources/` has all three, whatever it came from: an article, a video, a chat or the owner. Only a `type: link` note has no summary. First run `second-brain outline`, which lists the categories and tags in use.
 
 - **Category:** the note's folder, such as `Sources/Recipes/` or `Sources/Learning/Databases/`. Choose the one that fits what the note is about, not where its link was saved. If none fits, create one with a broad, plain name, and tell the owner. Use at most two levels.
 - **Tags:** 2 to 5 in the properties, such as `tags: [lamb, greek, grilling]`. They say what the category does not, and connect notes across categories. Use a tag that exists before you make one. Write them in lowercase, with hyphens between words. Pages in `Wiki/` have tags too.

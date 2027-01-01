@@ -1,6 +1,7 @@
 import threading
 
 from second_brain import cli
+from second_brain.cli import web_links
 
 
 def commits(clone, ref="HEAD"):
@@ -243,3 +244,30 @@ def test_several_unpushed_saves_that_clash_on_the_list_all_land(pair):
     page = two.git("show", "origin/main:Wiki/Settings.md")
     assert all(f"[[Sources/{name}]]" in page for name in ("Old", "Chat", "Note", "More"))
     assert two.git("log", "-2", "--format=%s", "origin/main").split() == ["Second", "First"]
+
+
+def test_a_save_says_where_the_new_notes_are_on_github():
+    notes = ["Inbox/My idea (x.com).md"]
+    wanted = ["https://github.com/ann/wiki/blob/main/Inbox/My%20idea%20%28x.com%29.md"]
+    for remote in (
+        "https://github.com/ann/wiki.git",
+        "https://token@github.com/ann/wiki",
+        "git@github.com:ann/wiki.git",
+        "ssh://git@github.com/ann/wiki.git",
+    ):
+        assert web_links(remote, "main", notes) == wanted
+    assert web_links("/srv/wiki.git", "main", notes) == []
+    assert web_links("https://github.com/ann/wiki", "main", notes * 6) == []
+
+
+def test_only_notes_that_the_save_adds_get_a_link(pair, monkeypatch):
+    one, _ = pair
+    one.write("Inbox/old.md", "An old idea.\n")
+    monkeypatch.setattr(cli, "web_links", lambda remote, branch, notes: notes)
+    assert one.run("save") == 0, one.output
+    assert one.output.endswith("Saved.\nInbox/old.md\n")
+    one.later()
+    one.write("Inbox/old.md", "An old idea, and more.\n")
+    one.write("Inbox/new.md", "An idea.\n")
+    assert one.run("save") == 0, one.output
+    assert one.output.endswith("Saved.\nInbox/new.md\n")
