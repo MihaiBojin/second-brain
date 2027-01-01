@@ -276,7 +276,7 @@ def check_note(path, text, files, new):
     properties, body = parse(text)
     kind = properties.get("type")
     folder = path.split("/")[0]
-    kinds = EVIDENCE if folder == "Wiki" else ("source", "conversation")
+    kinds = EVIDENCE if folder == "Wiki" else ("source", "conversation", "link")
     if kind not in kinds:
         yield f"type must be one of: {', '.join(kinds)}"
     for name in ("created", "updated") if folder == "Wiki" else ("created",):
@@ -286,6 +286,17 @@ def check_note(path, text, files, new):
         yield "the file name has a character that Obsidian cannot link to"
     if new:
         yield from check_tags(properties)
+    if folder == "Sources" and path.count("/") > 3:
+        yield "a category has at most two levels, like Sources/Learning/Databases/"
+    if folder == "Sources" and kind == "link":
+        if not properties.get("url"):
+            yield "a link note needs the url of the thing"
+        if not body.strip():
+            yield "a link note says in a sentence what the thing is"
+        if full_text(body):
+            yield "a note with a full text is a source: use type: source and add a summary"
+        yield from check_links(path, without_owner(body), files)
+        return
     if folder == "Sources":
         if not re.search(r"^## Summary[ \t]*\n\s*(?!#)\S", own_words(body), re.M):
             yield "a source needs a short text under ## Summary"
@@ -293,8 +304,6 @@ def check_note(path, text, files, new):
             yield "a source needs the original text under ## Full text"
         if new:
             yield from check_summary(body)
-        if path.count("/") > 3:
-            yield "a category has at most two levels, like Sources/Learning/Databases/"
         if kind == "conversation":
             yield from check_chat(properties, full_text(body))
         yield from check_links(path, without_owner(own_words(body)), files)

@@ -1,4 +1,7 @@
-"""The second-brain command: create, read, check, save and update a wiki, and transcribe videos."""
+"""The second-brain command: create, read, check, save and update a wiki.
+
+It also gets the words of videos and pictures.
+"""
 
 import argparse
 import difflib
@@ -23,6 +26,7 @@ PRISTINE = ".second-brain/instructions.md"
 # YouTube often breaks older versions of yt-dlp, so it has no fixed version. It needs deno there.
 # The newest av does not work with faster-whisper 1.2.1.
 VIDEO_PACKAGES = ("yt-dlp[default,deno]", "faster-whisper==1.2.1", "av<17")
+PICTURE_PACKAGES = ("rapidocr==3.10.1", "onnxruntime", "pypdfium2", "pillow")
 UNFINISHED = ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply")
 
 
@@ -108,18 +112,56 @@ def video(link):
     """Print a video's description and transcript. The work happens on this computer."""
     if not re.match(r"https?://", link):
         raise Stop(f"A video link starts with http:// or https://: {link}")
+    return with_uv("Transcribing a video", "video.py", VIDEO_PACKAGES, [link]).returncode
+
+
+def with_uv(task, script, packages, arguments, **options):
     uv = shutil.which("uv")
     if not uv:
-        raise Stop("Transcribing a video needs uv. Ask the owner to install it: docs.astral.sh/uv")
-    packages = [part for package in VIDEO_PACKAGES for part in ("--with", package)]
-    script = pathlib.Path(__file__).with_name("video.py")
-    command = [uv, "run", "--quiet", "--no-project", "--python", "3.12", *packages]
+        raise Stop(f"{task} needs uv. Ask the owner to install it: docs.astral.sh/uv")
+    extra = [part for package in packages for part in ("--with", package)]
+    command = [uv, "run", "--quiet", "--no-project", "--python", "3.12", *extra]
+    script = pathlib.Path(__file__).with_name(script)
     # In an empty folder, neither uv nor Python reads files from the wiki.
     with tempfile.TemporaryDirectory() as folder:
         env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
         return subprocess.run(
-            [*command, "python", "-P", script, link], cwd=folder, env=env
-        ).returncode
+            [*command, "python", "-P", script, *arguments], cwd=folder, env=env, **options
+        )
+
+
+def pictures(root, note, items):
+    """Add pictures and their text to a source. The work happens on this computer."""
+    path = (pathlib.Path.cwd() / note).resolve()
+    if not path.is_file():
+        path = (root / note).resolve()
+    if not path.is_relative_to(root / "Sources") or path.suffix != ".md" or not path.is_file():
+        raise Stop(f"{note} is not a note in {root / 'Sources'}.")
+    old = path.read_text(encoding="utf-8")
+    if not old.rstrip().endswith("## Full text"):
+        raise Stop(f"{note} does not end with an empty ## Full text. Nothing was changed.")
+    items = [
+        item if re.match(r"https?://", item) else str(pathlib.Path(item).expanduser().resolve())
+        for item in items
+    ]
+    with tempfile.TemporaryDirectory() as folder:
+        task, arguments = "Reading pictures", [folder, path.stem, *items]
+        done = with_uv(
+            task, "pictures.py", PICTURE_PACKAGES, arguments, stdout=subprocess.PIPE, text=True
+        )
+        if done.returncode:
+            raise Stop("Nothing was changed.")
+        files = sorted(pathlib.Path(folder).iterdir())
+        target = path.parent / "attachments"
+        if taken := [file.name for file in files if (target / file.name).exists()]:
+            raise Stop(f"{target} already has {taken[0]}. Nothing was changed.")
+        target.mkdir(exist_ok=True)
+        for file in files:
+            shutil.copyfile(file, target / file.name)
+    text = visible(done.stdout).strip()
+    path.write_text(f"{old.rstrip()}\n\n{text}\n", encoding="utf-8")
+    print(f"Added {len(files)} pictures and their text to {path.relative_to(root)}.")
+    return 0
 
 
 def attach(root, note, text):
@@ -343,6 +385,11 @@ def main(argv=None):
     commands.add_parser("outline", help="list the categories and tags in use")
     watching = commands.add_parser("video", help="print a video's description and transcript")
     watching.add_argument("link", metavar="LINK")
+    looking = commands.add_parser(
+        "pictures", help="add pictures, slides or a scanned PDF to a source, with their text"
+    )
+    looking.add_argument("note", metavar="NOTE")
+    looking.add_argument("items", metavar="LINK_OR_FILE", nargs="+")
     attaching = commands.add_parser(
         "attach", help="put the text on standard input under an inbox note that has only a link"
     )
@@ -376,6 +423,8 @@ def main(argv=None):
         if options.command == "video":
             return video(options.link)
         root = find_wiki(pathlib.Path(options.folder).expanduser().resolve())
+        if options.command == "pictures":
+            return pictures(root, options.note, options.items)
         if options.command == "attach":
             data = sys.stdin.buffer.read().decode("utf-8", "replace")
             return attach(root, options.note, data)

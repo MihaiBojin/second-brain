@@ -77,6 +77,8 @@ The agent keeps the full text of each source in `Sources/`, with a summary that 
 
 For a video, the full text is its description and a transcript of the speech. Your own computer makes the transcript with [Whisper](https://github.com/SYSTRAN/faster-whisper), so the audio goes nowhere else.
 
+For slides and pictures, the full text is the text that [RapidOCR](https://github.com/RapidAI/RapidOCR) reads on your own computer, with each picture above it. A tool, a book or another link without a text to save becomes a named line in the note that lists it, or a short note of its own.
+
 The agent adds a page to `Wiki/` only for a comparison, a thesis, or facts that change over time.
 
 Chat logs need a [fixed format](plugin/skills/ingest-chat/SKILL.md#log-format), so that a program can export them and nobody can fake a message.
@@ -95,6 +97,7 @@ uv tool install git+https://github.com/MihaiBojin/second-brain
 | `second-brain read WORDS` | Prints the pages and source passages that match, for an agent to answer from |
 | `second-brain outline` | Lists the categories and tags in use |
 | `second-brain video LINK` | Prints the description and a transcript of a video from YouTube, Instagram and many other sites |
+| `second-brain pictures NOTE LINKS` | Adds pictures, slides, a scanned PDF or the slides of a LinkedIn post to a source, with the text in them |
 | `second-brain check` | Lists mistakes that a program can prove, and changes nothing |
 | `second-brain save` | Checks, commits, pulls and pushes, at most once a minute |
 | `second-brain save --final` | Waits until it can save, for the end of a session |
@@ -124,11 +127,14 @@ Each save adds an entry to `log.md`: when, who, and which notes were added, chan
 
 `video` needs [uv](https://docs.astral.sh/uv/). The first run downloads a model of 1.5 GB. It then uses about 3 GB of memory and, on an Apple M1 Max, takes about a minute for 5 minutes of video.
 
+`pictures` needs uv too. It downloads about 90 MB the first time and takes about 5 seconds for each picture.
+
 `read` finds other forms of a word, so `retry` also finds "retries". It gets new changes from the remote first and still works offline.
 
 ## Limits
 
 - `video` transcribes speech. It does not read text on the screen, and it cannot open a video that needs a login.
+- `pictures` can misread small or decorated text, and it does not describe charts.
 - `read` matches words, not meaning. An agent has to try other words when a note uses different ones.
 - `check` recognizes private keys and the key formats of eight common services. It does not recognize ordinary passwords.
 - It cannot tell whether a summary is right. Every page links to its sources so that you can look.

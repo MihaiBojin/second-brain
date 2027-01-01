@@ -362,3 +362,18 @@ def test_hidden_characters_can_be_deleted_from_a_shared_source(pair):
     assert wiki.run("check") == 0, wiki.output
     wiki.source("A", text="Another end.")
     assert wiki.run("check") == 1
+
+
+def test_a_thing_without_a_text_is_a_link_note(wiki):
+    top = (
+        "---\ntype: link\nurl: https://hoppscotch.io/\n"
+        "created: 2026-12-28\ntags: [api, http]\n---\n"
+    )
+    wiki.write("Sources/Tools/API/Hoppscotch.md", top + "\nSends API requests.\n")
+    assert wiki.run("check") == 0, wiki.output
+    wiki.write("Sources/Tools/API/Hoppscotch.md", top)
+    assert wiki.run("check") == 1
+    assert "says in a sentence" in wiki.output
+    wiki.write("Sources/Tools/API/Hoppscotch.md", top + "\nWords.\n\n## Full text\n\nAll of it.\n")
+    assert wiki.run("check") == 1
+    assert "type: source" in wiki.output
