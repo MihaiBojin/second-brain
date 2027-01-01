@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from urllib.parse import quote
 
 from . import VERSION
 from .check import NOTES, find_problems, full_text, git, parse, visible
@@ -291,6 +292,7 @@ def publish(root, branch, marker, **allowed):
                 if git(root, "rev-list", "--count", f"{shared}..HEAD").strip() == "0":
                     print("Nothing to save. This clone is up to date.")
                     return 0
+            notes = new_notes(root, shared)
             git(root, "push", "-q", "-u", "origin", f"HEAD:refs/heads/{branch}")
         except subprocess.CalledProcessError as error:
             if error.cmd[1] == "push" and attempt < 4:
@@ -300,7 +302,30 @@ def publish(root, branch, marker, **allowed):
             ) from error
         marker.touch()
         print("Saved.")
+        for link in web_links(git(root, "remote", "get-url", "origin").strip(), branch, notes):
+            print(link)
         return 0
+
+
+def new_notes(root, shared):
+    """The notes that this save adds to the shared version."""
+    if not git(root, "for-each-ref", shared):
+        return []
+    listed = git(
+        root, "diff", "--name-only", "-z", "--no-renames", "--diff-filter=A", shared, "HEAD", "--",
+        *NOTES,
+    )  # fmt: skip
+    return [path for path in listed.split("\0") if path.endswith(".md")]
+
+
+def web_links(remote, branch, notes):
+    """Where the owner can read and edit the notes on GitHub. A long list helps nobody."""
+    found = re.fullmatch(
+        r"(?:https://(?:[^@/]+@)?|(?:ssh://)?git@)github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?", remote
+    )
+    if not found or len(notes) > 5:
+        return []
+    return [f"https://github.com/{found[1]}/blob/{branch}/{quote(path)}" for path in notes]
 
 
 def rebase(root, branch, shared):

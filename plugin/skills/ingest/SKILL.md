@@ -216,7 +216,7 @@ If the owner asked for the whole inbox and it holds notes with `type: conversati
 
 Run `second-brain save --final -m "Process the inbox"`. Then tell the owner:
 
-- what you added, with the answer to each question from their comments
+- what you added, with the GitHub links that `save` printed and the answer to each question from their comments
 - each category that you created, so that they can rename it
 - which inbox notes remain, and why
 - which sources disagree

@@ -42,10 +42,8 @@ def test_a_post_gives_the_largest_copy_of_each_of_its_own_pictures():
 
     post = " ".join(f'<img src="{picture("A", n)}">' for n in (20, 800, 480))
     page = f'{post}<img src="{picture("B", 160)}"></article><img src="{picture("C", 800)}">'
-    assert post_pictures(page) == [
-        html.unescape(picture("A", 800)),
-        html.unescape(picture("B", 160)),
-    ]
+    wanted = [html.unescape(picture(*each)) for each in (("A", 800), ("B", 160))]
+    assert post_pictures(page) == wanted
 
 
 def fake(monkeypatch, code=0):
