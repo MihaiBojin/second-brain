@@ -277,3 +277,34 @@ def test_a_file_in_another_encoding_does_not_crash_the_check(wiki):
     assert wiki.run("save") == 0, wiki.output
     path.write_bytes(path.read_bytes().replace(b"Short.", b"Shorter."))
     assert wiki.run("check") == 0, wiki.output
+
+
+def test_an_address_that_cannot_be_parsed_is_plain_text(wiki):
+    wiki.source("A", text="Open https://[YOUR_DOMAIN]/x or https://[::bad/y first.")
+    wiki.write("Inbox/B.md", "https://[YOUR_DOMAIN]/b\n")
+    assert wiki.run("check") == 0, wiki.output
+
+
+@pytest.mark.parametrize(
+    "code", ["- Step\n\n  ```\n  [ ](x)\n  ```\n", "> ```\n> [[x]] [ ](x)\n> ```\n"]
+)
+def test_links_in_indented_or_quoted_code_do_not_count(wiki, code):
+    wiki.source("A")
+    wiki.source("B", "https://example.com/b")
+    wiki.page("Idea", "thesis", ["A", "B"], code)
+    assert wiki.run("check") == 0, wiki.output
+
+
+def test_the_owners_words_may_hold_any_link_but_the_answer_may_not(wiki):
+    comment = "\n\n## Owner's comment\n\nSee [[Name]] and [x](gone.md).\n\n**Answer:** "
+    wiki.source("A", summary=SUMMARY + comment + "Yes.")
+    assert wiki.run("check") == 0, wiki.output
+    wiki.source("A", summary=SUMMARY + comment + "See [[Name]].")
+    assert "[[Name]]" in problems(wiki)
+
+
+@pytest.mark.parametrize("other", ["https://example.com/a?mkt_tok=1", "“https://example.com/a”"])
+def test_tracking_and_curly_quotes_do_not_make_another_page(wiki, other):
+    wiki.source("A")
+    wiki.write("Inbox/B.md", f'---\nurl: "{other}"\n---\n')
+    assert "is already in Sources/A.md" in problems(wiki)

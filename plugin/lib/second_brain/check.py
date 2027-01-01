@@ -108,15 +108,23 @@ def own_words(body):
     return re.split(r"^## Full text[ \t]*$", body, maxsplit=1, flags=re.M)[0]
 
 
+def without_owner(body):
+    """Leave out the owner's comment, which nobody may change, but keep the answer to it."""
+    return re.sub(
+        r"^## Owner's comment[ \t]*\n.*?(?=^\*\*Answer:\*\*|^## |\Z)", "", body, flags=re.M | re.S
+    )
+
+
 def without_code(body):
-    body = re.sub(r"^(```+|~~~+).*?^\1[ \t]*$", "", body, flags=re.M | re.S)
+    # A fence can stand inside a list or a quote.
+    body = re.sub(r"^[ \t>]*(```+|~~~+).*?^[ \t>]*\1[ \t]*$", "", body, flags=re.M | re.S)
     return re.sub(r"(`+)[^\n]*?\1", "", body)
 
 
 def links(text):
     """Every web link in the text, in a form where equal pages compare equal."""
     found = {}
-    for link in re.findall(r"https?://[^\s<>\"'`\]|]+", text):
+    for link in re.findall(r"https?://[^\s<>\"'`\]|\u2018-\u201d]+", text):
         link = link.rstrip(".,;:!?*_")
         while link.endswith(")") and link.count(")") > link.count("("):
             link = link[:-1].rstrip(".,;:!?*_")
@@ -125,11 +133,14 @@ def links(text):
 
 
 def same_page(link):
-    parts = urllib.parse.urlsplit(link)
+    try:
+        parts = urllib.parse.urlsplit(link)
+    except ValueError:  # An example such as https://[YOUR_DOMAIN]/ is not a real address.
+        return link
     query = [
         (key, value)
         for key, value in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
-        if not key.startswith("utm_") and key not in ("fbclid", "gclid")
+        if not key.startswith("utm_") and key not in ("fbclid", "gclid", "mkt_tok")
     ]
     host = parts.netloc.lower().removeprefix("www.")
     return host + parts.path.rstrip("/") + ("?" + urllib.parse.urlencode(query) if query else "")
@@ -274,7 +285,7 @@ def check_note(path, text, files, new):
             yield "a category has at most two levels, like Sources/Learning/Databases/"
         if kind == "conversation":
             yield from check_chat(properties, full_text(body))
-        yield from check_links(path, own_words(body), files)
+        yield from check_links(path, without_owner(own_words(body)), files)
         return
     yield from check_links(path, body, files)
     listed = properties.get("sources") or []
