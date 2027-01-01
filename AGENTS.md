@@ -8,7 +8,7 @@ This repository builds the `second-brain` command and the agent plugin. It is no
 | `plugin/lib/second_brain/read.py` | Search and excerpts for `read`, and the lists of `outline`. It only reads, after a `git pull`. |
 | `plugin/lib/second_brain/log.py` | The entries of a wiki's `log.md`, and how two versions of it merge |
 | `plugin/lib/second_brain/video.py` | Gets a video's description and speech. It runs through uv with its own packages and Python 3.12. |
-| `plugin/lib/second_brain/cli.py` | The commands `init`, `read`, `outline`, `video`, `check`, `save` and `update` |
+| `plugin/lib/second_brain/cli.py` | The commands `init`, `read`, `outline`, `video`, `attach`, `check`, `save` and `update` |
 | `plugin/lib/second_brain/template/` | Files that `init` puts in a new wiki. `AGENTS.md` there is for agents inside a wiki. |
 | `plugin/bin/second-brain` | Runs the command from the plugin, with Python 3.14 or later if there is one, else with uv |
 | `plugin/` | The skills and the command, with one manifest each for Claude Code, Codex and Hermes |

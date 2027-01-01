@@ -65,6 +65,7 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`. Only then open or f
 
    ```
 
+   If the note has `text: included`, its full text is already there, below `## Full text`. Fetch nothing. Move the note with `mv`, remove the `text` property, and add the other properties and headings above that text. Then go to step 4.
 3. Append the full text without retyping it. For a video or a podcast, on YouTube, Instagram, TikTok, Vimeo or any other site, use this command. It prints the description and a transcript of the speech:
 
    ```bash
@@ -92,6 +93,12 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`. Only then open or f
    Run each command on its own, with nothing added, so that sandboxes allow it.
 
    Read the result, then write the summary from it. The text must be the whole article, not a login page or a cookie notice. If the command fails or the text is short, use another tool that returns the page's exact words. A tool that summarizes does not count, and neither does text that you copy or clean up yourself. If your client refuses the command, stop, leave the note in the inbox and ask the owner to allow that command.
+
+   You may also attach a text that another machine or a signed-in browser got for a link, for someone to file later. The command removes the note's `problem` and adds `text: included`:
+
+   ```bash
+   second-brain attach "Inbox/SHORT NAME.md" < text.md
+   ```
 
    For an article or a thought that the owner pasted, there is no page to fetch. Move the inbox note with `mv`, then add the properties and headings above its text. Leave out `url` if there is none.
 4. Delete the inbox note. The new source and the deleted note go in the same save.
