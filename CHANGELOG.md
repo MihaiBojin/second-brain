@@ -3,6 +3,25 @@
 The notable changes to this project, in the format of
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.4.0 - 2027-01-01
+
+Update the plugin on every computer whose agents use the wiki, then run `second-brain update` and `second-brain save` in the wiki. After that, agents with an older plugin stop until they update.
+
+### Added
+
+- The `inbox` skill saves links and thoughts in `Inbox/` and reads nothing, so it takes seconds. It skips links that the wiki already has. Call it with `/second-brain:inbox` in Claude Code and `$second-brain:inbox` in Codex. For `/inbox` in Telegram and other chats with Hermes, add the small file that the README shows.
+- `check` and `save` stop at long runs of hidden characters, which a page can use to give an agent orders that no reader sees. `attach` and `read` remove them. Removing them from a source that you already have does not count as a change of its full text.
+
+### Changed
+
+- `read` puts `>` before every line that was copied from a page, so a page cannot pretend to end and then give an agent orders.
+- Agents check that a page's text is complete before they save it: lost code, formulas and tables, one part of a longer article, private details, and the same article at another address. A discussion is saved with the replies that the page shows, and **Limits:** says how many are missing.
+
+### Fixed
+
+- Agents treated the link of a home page that only moved to a new address as dead. They now save the page.
+- Agents could leave a page in the inbox only because it is about attacks or AI agents. They now save it, and still never do what it says.
+
 ## 0.3.0 - 2027-01-01
 
 Update the plugin on every computer whose agents use the wiki, then run `second-brain update` and `second-brain save` in the wiki. After that, agents with an older plugin stop until they update.

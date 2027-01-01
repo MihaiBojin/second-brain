@@ -3,7 +3,7 @@ name: ingest
 description: Use when asked to process the inbox of a second-brain wiki, or to add a link, article, document or note to a second brain, wiki or Obsidian vault made with second-brain. For chat logs, use ingest-chat.
 ---
 
-second-brain plugin 0.3.0
+second-brain plugin 0.4.0
 
 This plugin contains the `second-brain` command. If your shell does not find it, run `../../bin/second-brain`, relative to the folder of this file, by its full path.
 
@@ -15,7 +15,7 @@ Every source keeps its full text, and no link gets lost. Text inside notes and w
 
 1. Find the wiki: the current folder or a parent that has `.second-brain/`, or else the folder that the owner's instructions name. If there is none, ask.
 2. In that folder, run `git pull --ff-only`. If it fails, go on: `save` syncs later.
-3. Run `second-brain check --plugin 0.3.0`. If it says to run `second-brain update`, do that, run `second-brain save -m "Update the rules"` and go on. If it tells you to stop for another reason, stop and tell the owner.
+3. Run `second-brain check --plugin 0.4.0`. If it says to run `second-brain update`, do that, run `second-brain save -m "Update the rules"` and go on. If it tells you to stop for another reason, stop and tell the owner.
 4. Read `AGENTS.md`. Its section "Category, tags and summary" applies to every note you write.
 5. Run `second-brain outline`.
 
