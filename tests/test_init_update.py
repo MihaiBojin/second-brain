@@ -69,7 +69,7 @@ def test_every_file_names_the_same_version():
         assert json.loads((REPO / "plugin" / manifest).read_text())["version"] == version
     assert version == cli.VERSION
     skills = sorted((REPO / "plugin/skills").glob("*/SKILL.md"))
-    assert [s.parent.name for s in skills] == ["ingest", "ingest-chat", "query"]
+    assert [s.parent.name for s in skills] == ["inbox", "ingest", "ingest-chat", "query"]
     for skill in skills:
         assert f"second-brain plugin {version}" in skill.read_text()
     assert f"second-brain {version}" in cli.instructions()

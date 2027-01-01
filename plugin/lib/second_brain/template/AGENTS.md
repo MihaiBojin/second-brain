@@ -20,6 +20,7 @@ Answer first, then link every note you used. Give the current value of a fact an
 
 This wiki needs the `second-brain` plugin, version {version} or newer. Its skills hold the full rules:
 
+- `inbox` only saves links and thoughts in `Inbox/`, for later.
 - `ingest` processes links and notes from `Inbox/`.
 - `ingest-chat` processes chat logs from `Inbox/`.
 - `query` answers questions when you work outside this folder or your shell does not find `second-brain`.
