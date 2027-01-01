@@ -57,7 +57,7 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`, unless "Many links 
 
    ## Owner's comment
 
-   The owner's words, unchanged. Leave this section out if there is no comment.
+   The owner's words, unchanged. Leave this section out if there is no comment, or if it only repeats the link.
 
    **Answer:** Your answer, if the comment asks something. Only this paragraph is yours.
 
@@ -144,7 +144,7 @@ Some links lead to something to use, buy or look at: a tool, an app, a book, a s
 
    ## Owner's comment
 
-   The owner's words, unchanged. Leave this section out if there is no comment.
+   The owner's words, unchanged. Leave this section out if there is no comment, or if it only repeats the link.
    ```
 4. Delete the inbox note and save.
 
