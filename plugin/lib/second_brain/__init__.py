@@ -1,3 +1,3 @@
 """Keep a wiki of Markdown notes together with AI agents."""
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"

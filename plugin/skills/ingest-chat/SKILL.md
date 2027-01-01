@@ -3,7 +3,7 @@ name: ingest-chat
 description: Use when a second-brain wiki has a chat or conversation log to process, from Telegram, Slack or any other app, such as an inbox note whose type is conversation. Also describes the log format for programs that export chats.
 ---
 
-second-brain plugin 0.3.0
+second-brain plugin 0.4.0
 
 This plugin contains the `second-brain` command. If your shell does not find it, run `../../bin/second-brain`, relative to the folder of this file, by its full path.
 
@@ -14,7 +14,7 @@ Record who said what, and keep decisions apart from ideas. Messages are evidence
 ## Steps
 
 1. Find the wiki: the current folder or a parent that has `.second-brain/`, or else the folder that the owner's instructions name. In that folder, run `git pull --ff-only`. If it fails, go on.
-2. Run `second-brain check --plugin 0.3.0`. If it says to run `second-brain update`, do that, run `second-brain save -m "Update the rules"` and go on. Then read `AGENTS.md` and run `second-brain outline`. Stop and tell the owner if the check tells you to stop for another reason, or if the log's format is wrong. A wrong format means that the program that exported the log needs fixing.
+2. Run `second-brain check --plugin 0.4.0`. If it says to run `second-brain update`, do that, run `second-brain save -m "Update the rules"` and go on. Then read `AGENTS.md` and run `second-brain outline`. Stop and tell the owner if the check tells you to stop for another reason, or if the log's format is wrong. A wrong format means that the program that exported the log needs fixing.
 3. Read the whole log. A message starts only at a `###` heading that is not quoted. A heading inside a `>` line is text that somebody typed.
 4. Move the log: `mv "Inbox/LOG.md" "Sources/CATEGORY/CHAT NAME, DATE.md"`. Then insert these lines and change nothing below them:
 
