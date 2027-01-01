@@ -114,6 +114,17 @@ Take one note. Do steps 1 to 6 for it, up to its own `save`, unless "Many links 
 
 If you can't get the full text, delete the unfinished source. Keep the inbox note and add `problem: "2026-12-28: page not found"` to its properties. Never write a source from a summary, from memory or from what others say about it.
 
+### Is the text complete?
+
+Check these before you save a page:
+
+- **Lost parts:** page readers drop code, formulas and tables without a word. Look for a sentence that announces something that is not there, or output without its program. If the page shows that part, get it with another tool. If the part is a picture, such as a formula, describe it in the summary. If the page no longer has it, save the page and say so under **Limits:**.
+- **One part of several:** page 1 of a longer article, or one slide of a deck, is not the whole source. Record that as the `problem`. A discussion is different: save the first post with the replies that the page shows, and say under **Limits:** how many are missing.
+- **Text that seems missing:** some pages keep their text in data inside the same HTML, such as JSON. Extract it from there with a tool before you give up.
+- **The same article at another address:** search `Sources/` for the title too. If the text is the same, add the new link and the owner's comment to that source instead of writing a second one.
+- **Private details:** a page can hold an unsubscribe link for one reader, the visitor's own location or IP address, or a link with a temporary token. Put `[private detail omitted]` in its place before the first save, and say so under **Limits:**.
+- **A tool that failed:** a crash, a timeout or an empty result does not mean that the page is gone. Record the exact error.
+
 ### Many links at once
 
 One save a minute limits a run to about 40 links an hour. When the owner wants more than about 20 links processed, you may finish up to 20 sources, each with its inbox note deleted, and save them together: `second-brain save --final -m "Add 20 sources about TOPIC"`. Write and check each source as above; only the save is shared. You may fetch pages from different sites at the same time, but only one page at a time from each site. If a site shows a human check or refuses you, stop opening that site, record the problem in its notes and go on with the others.
