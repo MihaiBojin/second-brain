@@ -3,6 +3,14 @@
 The notable changes to this project, in the format of
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.5.1 - 2027-01-02
+
+Update the plugin on every computer whose agents use the wiki, then run `second-brain update` and `second-brain save` in the wiki. After that, agents with an older plugin stop until they update.
+
+### Fixed
+
+- Agents filed a document but left the line "could not be read yet" for it in the notes that list its link. The `ingest` skill now tells them to replace that line with a link to the new source.
+
 ## 0.5.0 - 2027-01-01
 
 Update the plugin on every computer whose agents use the wiki, then run `second-brain update` and `second-brain save` in the wiki. After that, agents with an older plugin stop until they update.
